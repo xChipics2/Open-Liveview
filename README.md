@@ -133,6 +133,11 @@ and, on Linux, the virtual webcam **“Open Liveview”** with `v4l2loopback`. O
 > If the system grabs the camera first (macOS *Photos* / *Image Capture*, or the Linux desktop mounting it as a drive),
 > the app releases it when connecting. If it still isn't detected, close those apps or unmount the camera.
 
+### 🔄 Update
+
+Close the app and run **`update.bat`** (Windows) or **`./update.sh`** (macOS / Linux). It downloads the latest version
+(with `git pull` if you cloned the repository) and updates the Python packages. Your photos and settings are kept.
+
 ### ✅ Try it without a camera
 
 ```bash
@@ -174,7 +179,7 @@ Tests need `pip install pytest ruff playwright`. The UI tests use Microsoft Edge
 ```
 Open-Liveview/
 ├── open_liveview.py        ← starts the app
-├── install.bat / install.sh, Open Liveview.bat / open_liveview.sh
+├── install.bat / install.sh, update.bat / update.sh, Open Liveview.bat / open_liveview.sh
 ├── app/                    ← runs on your computer
 │   ├── guia_aurea_app.py   local HTTP server, window, reconnection, virtual webcam
 │   ├── camara.py           client for the camera server (stdin/stdout protocol)

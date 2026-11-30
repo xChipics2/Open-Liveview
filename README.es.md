@@ -133,6 +133,11 @@ y, en Linux, la webcam virtual **“Open Liveview”** con `v4l2loopback`. En ma
 > Si el sistema toma la cámara primero (*Fotos* / *Captura de Imagen* en macOS, o el escritorio de Linux montándola como disco),
 > la app la libera al conectar. Si aun así no la ve, cierra esas apps o desmonta la cámara.
 
+### 🔄 Actualizar
+
+Cierra la app y ejecuta **`update.bat`** (Windows) o **`./update.sh`** (macOS / Linux). Descarga la última versión
+(con `git pull` si clonaste el repositorio) y actualiza los paquetes de Python. Tus fotos y ajustes se conservan.
+
 ### ✅ Probar sin cámara
 
 ```bash
@@ -174,7 +179,7 @@ Para las pruebas: `pip install pytest ruff playwright`. Las de interfaz usan Mic
 ```
 Open-Liveview/
 ├── open_liveview.py        ← abre la app
-├── install.bat / install.sh, Open Liveview.bat / open_liveview.sh
+├── install.bat / install.sh, update.bat / update.sh, Open Liveview.bat / open_liveview.sh
 ├── app/                    ← corre en tu computadora
 │   ├── guia_aurea_app.py   servidor HTTP local, ventana, reconexión, webcam virtual
 │   ├── camara.py           cliente del servidor de cámara (protocolo por stdin/stdout)
