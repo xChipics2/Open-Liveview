@@ -91,7 +91,7 @@ function iniciarGL() {
 
 // ---- zoom hibrido: digital sobre la imagen normal hasta 5x; desde 5x usa el zoom del sensor (5x / 10x) ----
 const clampC = (c, z) => Math.min(Math.max(c, 0.5 / z), 1 - 0.5 / z);
-function nivelNativo(z) { return !S.sensor ? 1 : z >= 10 ? 10 : z >= 5 ? 5 : 1; }
+function nivelNativo(z) { return !S.sensor || CAPS.zoom_sensor === false ? 1 : z >= 10 ? 10 : z >= 5 ? 5 : 1; }
 // centro visible (en coordenadas del cuadro completo) para el zoom actual
 function centroVisible() { const z = Math.max(S.zoom, 1); return [clampC(S.zx, z), clampC(S.zy, z)]; }
 // zoom digital y centro a aplicar sobre el cuadro que REALMENTE esta llegando de la camara

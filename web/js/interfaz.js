@@ -70,7 +70,18 @@ function toast(texto, tipo = "") {
 }
 function enfocar() { if (ocupado) return; ocupado = true; actualizarBotones(); api("/api/enfocar", {}); mostrarFoco(0.5, 0.5); }
 // tocar para enfocar: (x, y) en la imagen real; (sx, sy) donde se dibuja el cuadro en pantalla
+// lo que puede hacer la camara conectada (lo informa el servidor): se oculta lo que no tenga
+let CAPS = {};
+function aplicarCapacidades(c) {
+  if (!c || JSON.stringify(c) === JSON.stringify(CAPS)) return;
+  CAPS = c;
+  $("bAF").style.display = c.af === null ? "none" : "";
+  $("sSensor").closest(".toggle").style.display = c.zoom_sensor === false ? "none" : "";
+  $("bApilado").closest(".tarjeta").style.display = c.foco_manual === null ? "none" : "";
+  if (c.zoom_sensor === false && S.zoom >= 5) aplicarZoom();
+}
 function enfocarEn(x, y, sx, sy) {
+  if (CAPS.tocar_af === false) { if (CAPS.af) enfocar(); return; }   // sin punto de AF movible: enfocar donde este
   if (ocupado) return;
   ocupado = true; actualizarBotones();
   api("/api/enfocar", { x, y });
@@ -124,7 +135,8 @@ async function sondear() {
   const e = await api(`/api/estado?desde=${totalMsgs}`);
   if (e) {
     $("dot").classList.toggle("on", e.conectada);
-    $("estado").textContent = e.conectada ? `Canon M50 Mark II · ${e.fps.toFixed(0)} fps` : "Esperando la cámara…";
+    aplicarCapacidades(e.capacidades);
+    $("estado").textContent = e.conectada ? `${(CAPS.modelo || "Cámara").replace(/^Canon EOS M50m2/, "Canon EOS M50 Mark II")} · ${e.fps.toFixed(0)} fps` : "Esperando la cámara…";
     // al abrir la pagina, los mensajes viejos (fotos de antes, etc.) no se vuelven a mostrar
     const primera = sondeoInicial; sondeoInicial = false;
     for (const m of e.mensajes) {

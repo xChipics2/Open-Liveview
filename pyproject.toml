@@ -1,7 +1,7 @@
 [project]
 name = "open-liveview"
 version = "0.3.0"
-description = "Guias de composicion y asistentes tipo Magic Lantern para la Canon M50 Mark II (gphoto2; Windows via WSL, macOS y Linux)"
+description = "Magic Lantern-style tools for gphoto2 cameras (Canon, Nikon, Sony, Fujifilm...) on Windows, macOS and Linux"
 requires-python = ">=3.12"
 
 [tool.ruff]

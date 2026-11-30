@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Servidor de camara para Guia Aurea (se ejecuta DENTRO de WSL/Ubuntu con python3-gphoto2).
+Servidor de camara de Open Liveview (python-gphoto2; en Windows corre DENTRO de WSL/Ubuntu).
+Funciona con cualquier camara compatible con gphoto2; compat.py detecta que puede hacer cada una.
 
 Mantiene una sola conexion abierta con la camara y:
   - envia la vista en vivo continuamente por stdout
@@ -23,6 +24,7 @@ import time
 
 import gphoto2 as gp
 
+import compat
 import eventos_camara as ev
 import tarjeta_sd as ts
 import ajustes_camara as aj   # mismo directorio (lo encuentra porque Python agrega la carpeta del script)
@@ -203,7 +205,7 @@ def reiniciar_usb():
     for d in os.listdir("/sys/bus/usb/devices"):
         base = os.path.join("/sys/bus/usb/devices", d)
         try:
-            if open(os.path.join(base, "idVendor")).read().strip() != "04a9":
+            if open(os.path.join(base, "idVendor")).read().strip() not in aj.MARCAS:
                 continue
             bus = int(open(os.path.join(base, "busnum")).read())
             dev = int(open(os.path.join(base, "devnum")).read())
@@ -253,7 +255,9 @@ def main():
         poner(cam, "viewfinder", 1)
     except gp.GPhoto2Error:
         pass
+    caps = compat.detectar(cam, gp)
     mensaje("camara conectada")
+    mensaje(compat.mensaje_capacidades(caps))
     informar_energia(cam)
     # Mientras la app esta abierta, la camara no debe apagarse sola. Se guarda el valor original
     # y se restaura al cerrar (si el programa se cierra a la fuerza, se queda desactivado).
@@ -278,21 +282,23 @@ def main():
                 orden = ordenes.get_nowait()
                 if orden == "quit":
                     raise SystemExit
-                if orden == "af":
-                    poner(cam, "eosremoterelease", "Press Half")
-                    soltar_af = time.time() + 1.2
-                    mensaje("enfocando")
+                if orden == "af" or (orden.startswith("af_punto ") and not caps["tocar_af"]):
+                    espera = compat.af_presionar(cam, caps, poner)
+                    if espera is None:
+                        mensaje("error: esta camara no permite enfocar a distancia")
+                    else:
+                        soltar_af = time.time() + espera
+                        mensaje("enfocando")
                 elif orden.startswith("af_punto "):
                     # tocar para enfocar: mover el punto de AF y enfocar ahi
                     _, fx, fy = orden.split()
                     if soltar_af:
-                        poner(cam, "eosremoterelease", "Release Half")
+                        compat.af_soltar(cam, caps, poner)
                         soltar_af = 0.0
                     if ESTADO_ZOOM["nivel"] == "1":
                         poner_punto_af(cam, float(fx), float(fy))
                         time.sleep(0.15)
-                    poner(cam, "eosremoterelease", "Press Half")
-                    soltar_af = time.time() + 1.2
+                    soltar_af = time.time() + compat.af_presionar(cam, caps, poner)
                     mensaje("enfocando")
                 elif orden == "ajustes":
                     ajustes = aj.leer_ajustes(cam, gp)
@@ -306,7 +312,7 @@ def main():
                         mensaje("error: " + error)
                     else:
                         try:
-                            poner(cam, clave, valor)
+                            poner(cam, ajustes.get(clave, {}).get("gp", clave), valor)   # nombre real en esta marca
                             mensaje(f"ajuste: {clave}={valor}")
                         except gp.GPhoto2Error as e:
                             mensaje(f"error: la camara no acepto {clave}={valor} ({e})")
@@ -319,11 +325,14 @@ def main():
                     except gp.GPhoto2Error as e:
                         mensaje(f"error: no pude sincronizar la hora ({e})")
                 elif orden.startswith("zoom "):
-                    aplicar_zoom(cam, orden)
+                    if caps["zoom_sensor"]:
+                        aplicar_zoom(cam, orden)
+                    else:
+                        mensaje("zoom nativo: 1x")      # sin zoom del sensor: la interfaz usa el zoom digital
                 elif orden.startswith("foco "):
                     _, direccion, tamano, veces = orden.split()
                     try:
-                        ev.mover_foco(cam, poner, direccion, tamano, veces)
+                        ev.mover_foco(cam, poner, direccion, tamano, veces, caps["foco_manual"])
                         mensaje("foco movido")
                     except (gp.GPhoto2Error, ValueError) as e:
                         mensaje(f"error: no pude mover el foco ({e}). Pon el lente en AF.")
@@ -336,7 +345,7 @@ def main():
                     probar_zoom(cam)
                 elif orden.startswith("shoot "):
                     if soltar_af:
-                        poner(cam, "eosremoterelease", "Release Half")
+                        compat.af_soltar(cam, caps, poner)
                         soltar_af = 0.0
                     mensaje("disparando")
                     archivos = disparar(cam, orden[6:].strip())
@@ -347,7 +356,7 @@ def main():
                         pass
             # 2) soltar el medio disparo cuando ya enfoco
             if soltar_af and time.time() >= soltar_af:
-                poner(cam, "eosremoterelease", "Release Half")
+                compat.af_soltar(cam, caps, poner)
                 soltar_af = 0.0
                 mensaje("enfoque listo")
             # 3) estado de la camara cada ~4 s (bateria, disparos, modo del dial); si cambia el modo, reenviar ajustes

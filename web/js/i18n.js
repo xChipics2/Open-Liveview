@@ -131,6 +131,8 @@ const EN = {
 
 // trozos que pueden aparecer dentro de textos que cambian (numeros, nombres de archivo, errores del servidor)
 const EN_TROZOS = [
+  [/^la camara (\S+) no esta compartida con WSL\. Ejecuta install\.bat otra vez \(o como administrador: (.*)\)$/, "camera $1 isn't shared with WSL. Run install.bat again (or as administrator: $2)"],
+  [/esta camara no permite enfocar a distancia/, "this camera doesn't support remote autofocus"], [/esta camara no permite mover el foco por USB/, "this camera can't drive focus over USB"],
   [/^No pude abrir la camara virtual: /, "Couldn't open the virtual camera: "], [/instala Unity Capture u OBS/, "install Unity Capture or OBS"],
   [/^(\d+)( ·|\.) (Áurea \+ espiral|Espiral áurea|Cuadrícula phi|Tercios|Triángulos áureos|Simetría dinámica|Armadura armónica|Rectángulos áureos|Zonas seguras)$/,
     (m, n, sep, nombre) => n + sep + " " + EN[nombre]],

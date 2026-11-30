@@ -4,7 +4,7 @@
 
 🌐 [English](README.md) · **Español**
 
-**Funciones tipo Magic Lantern para la Canon EOS M50 Mark II — sin tocar el firmware.**
+**Funciones tipo Magic Lantern para tu cámara por USB: Canon, Nikon, Sony, Fujifilm, Panasonic y más. Sin tocar el firmware.**
 
 Guías de composición, focus peaking, zebras, falso color, zoom híbrido, control total de la exposición,
 intervalómetro, bracketing HDR, apilado de enfoque y explorador de la tarjeta SD… todo por USB.
@@ -37,7 +37,7 @@ Usar la cámara conectada al PC (vista en vivo, control remoto, webcam) suele re
 | 🌀 | **Guías de composición** | Proporción áurea, espiral (4 orientaciones), tercios, diagonales, triángulos, centro. Siguen visibles con zoom. |
 | 🎯 | **Asistentes de enfoque y exposición** | Focus peaking, zebras, falso color, LUT `.cube`, histograma, forma de onda y vectorscopio (WebGL2, a 30 fps). |
 | 🔍 | **Zoom híbrido 1–20×** | Digital hasta 5×; desde 5× usa el zoom real del sensor (1200×800) para enfocar al detalle. |
-| 👆 | **Tocar para enfocar** | Clic en la imagen: mueve el punto AF de la cámara y enfoca ahí. |
+| 👆 | **Tocar para enfocar** | Clic en la imagen: mueve el punto AF de la cámara y enfoca ahí (Canon). |
 | 🎛️ | **Barra de exposición** | ISO, apertura, velocidad, balance y compensación con ruedas tipo Halide (rueda del ratón o teclado). Indica qué decide la cámara y qué decides tú. |
 | 📸 | **Disparo remoto + revisión** | Foto a la carpeta del PC, a la tarjeta o a ambas; revisión con histograma y zoom 100 %; sugerencia ETTR; preajustes. |
 | ⏱️ | **Intervalómetro → timelapse** | Arma el video `.mp4` al terminar, con *deflicker*. |
@@ -54,8 +54,25 @@ Usar la cámara conectada al PC (vista en vivo, control remoto, webcam) suele re
 </details>
 
 > [!NOTE]
-> Probado con la **Canon EOS M50 Mark II**. Otras cámaras compatibles con [libgphoto2](http://www.gphoto.org/proj/libgphoto2/support.php)
-> deberían mostrar la vista en vivo y disparar, pero algunos controles (zoom del sensor, punto AF) son específicos de Canon.
+> Funciona con **cualquier cámara que [libgphoto2](http://www.gphoto.org/proj/libgphoto2/support.php) soporte con vista en vivo**
+> (Canon, Nikon, Sony, Fujifilm, Panasonic, OM System/Olympus, Pentax…). La app detecta qué puede hacer tu cámara
+> por USB y oculta los controles que no tenga. Desarrollada y probada con una **Canon EOS M50 Mark II**.
+
+### 📷 Cámaras compatibles
+
+| Función | Canon EOS / R / M | Nikon | Sony, Fujifilm, Panasonic, otras |
+|---|:-:|:-:|:-:|
+| Vista en vivo, guías, peaking, zebras, falso color, medidores, LUT | ✅ | ✅ | ✅ |
+| Disparo remoto, revisión, intervalómetro, bracketing HDR | ✅ | ✅ | ✅ ¹ |
+| ISO / apertura / velocidad / balance / compensación | ✅ | ✅ | ✅ ¹ |
+| Explorador de la SD · importación automática · webcam virtual | ✅ | ✅ | ✅ ¹ |
+| Autoenfoque remoto | ✅ | ✅ | según el modelo |
+| Tocar para enfocar (mueve el punto AF) | ✅ | — | — |
+| Zoom del sensor 5× / 10× para enfocar al detalle | ✅ | — | — |
+| Apilado de enfoque (foco motorizado) | ✅ | ✅ | — |
+
+¹ Según lo que cada modelo exponga por USB (la app muestra solo los ajustes que tu cámara informa).
+¿Probaste otra cámara? Abre un *issue* con su nombre y qué funciona, para ampliar esta tabla.
 
 ---
 
@@ -63,7 +80,7 @@ Usar la cámara conectada al PC (vista en vivo, control remoto, webcam) suele re
 
 ```
           ┌────────────── tu PC ──────────────┐
- Canon ──USB──▶ camera/gphoto_server.py ──▶ app/guia_aurea_app.py ──▶ ventana (HTML + WebGL2)
+ Cámara ─USB─▶ camera/gphoto_server.py ──▶ app/guia_aurea_app.py ──▶ ventana (HTML + WebGL2)
  (PTP)        (libgphoto2)         (servidor local 127.0.0.1)    └──▶ cámara virtual (opcional)
 ```
 
@@ -97,7 +114,7 @@ Doble clic en **`install.bat`** y acepta el permiso de administrador. Prepara to
 
 > [!NOTE]
 > Si WSL no estaba instalado, Windows puede pedir reiniciar: abre *Ubuntu* una vez para crear tu usuario y vuelve a ejecutar `install.bat`.
-> Conecta y enciende la cámara antes de instalar para compartirla con WSL (o después: `usbipd bind --hardware-id 04a9:32f9`).
+> Conecta y enciende la cámara antes de instalar para compartirla con WSL (cualquier marca; o después vuelve a ejecutar `install.bat`).
 
 Ábrela desde el acceso directo del escritorio o con **`Open Liveview.bat`**.
 
@@ -177,11 +194,12 @@ Open-Liveview/
 
 - Live Composite, bulb con temporizador, comparar con una foto (papel cebolla), sesiones y calificación con estrellas.
 - Video y streaming: grabar desde la app, *rack focus*, líneas de encuadre de cine.
+- Autoenfoque remoto, tocar para enfocar y apilado de enfoque para más marcas (Sony, Fujifilm, Panasonic): se buscan personas que prueben.
 
 ---
 
 <div align="center">
 
-Hecho con ☕ y una M50 Mark II · Licencia [MIT](LICENSE) · No afiliado a Canon
+Hecho con ☕ y una M50 Mark II · Licencia [MIT](LICENSE) · Sin relación con ningún fabricante de cámaras
 
 </div>

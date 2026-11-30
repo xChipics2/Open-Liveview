@@ -8,13 +8,24 @@ import time
 TAMANOS = ("1", "2", "3")
 
 
-def mover_foco(cam, poner, direccion, tamano, veces):
-    """manualfocusdrive = 'Near N' / 'Far N' (N = 1 fino, 2 medio, 3 grueso). Requiere vista en vivo y lente en AF."""
+PASOS_NUMERICOS = {"1": 10, "2": 60, "3": 300}      # Nikon: manualfocusdrive es un numero de pasos (+ lejos, - cerca)
+
+
+def mover_foco(cam, poner, direccion, tamano, veces, tipo="canon"):
+    """Canon: manualfocusdrive = 'Near N' / 'Far N' (N = 1 fino, 2 medio, 3 grueso). Nikon: pasos numericos.
+    Requiere vista en vivo y lente en AF."""
     if direccion not in ("Near", "Far") or tamano not in TAMANOS:
         raise ValueError("foco: usa Near|Far y tamano 1-3")
+    if not tipo:
+        raise ValueError("esta camara no permite mover el foco por USB")
     for _ in range(max(1, min(200, int(veces)))):
-        poner(cam, "manualfocusdrive", f"{direccion} {tamano}")
+        if tipo == "rango":
+            poner(cam, "manualfocusdrive", PASOS_NUMERICOS[tamano] * (1 if direccion == "Far" else -1))
+        else:
+            poner(cam, "manualfocusdrive", f"{direccion} {tamano}")
         time.sleep(0.12)                       # el motor necesita un momento entre pasos
+    if tipo == "rango":
+        return
     try:
         poner(cam, "manualfocusdrive", "None")
     except Exception:

@@ -4,7 +4,7 @@
 
 🌐 **English** · [Español](README.es.md)
 
-**Magic Lantern-style tools for the Canon EOS M50 Mark II, without touching the firmware.**
+**Magic Lantern-style tools for your camera over USB: Canon, Nikon, Sony, Fujifilm, Panasonic and more. No firmware hacks.**
 
 Composition guides, focus peaking, zebras, false color, hybrid zoom, full exposure control,
 intervalometer, HDR bracketing, focus stacking and an SD card browser, all over USB.
@@ -37,7 +37,7 @@ Using your camera tethered to a computer (live view, remote control, webcam) usu
 | 🌀 | **Composition guides** | Golden ratio, golden spiral (4 orientations), rule of thirds, diagonals, triangles, center. They stay visible while zoomed. |
 | 🎯 | **Focus and exposure assists** | Focus peaking, zebras, false color, `.cube` LUTs, histogram, waveform and vectorscope (WebGL2, at 30 fps). |
 | 🔍 | **Hybrid zoom 1–20×** | Digital up to 5×. From 5× it switches to the sensor's own zoom (1200×800) for critical focus. |
-| 👆 | **Tap to focus** | Click the image to move the camera's AF point there and focus. |
+| 👆 | **Tap to focus** | Click the image to move the camera's AF point there and focus (Canon). |
 | 🎛️ | **Exposure bar** | ISO, aperture, shutter, white balance and exposure compensation, with Halide-style wheels (mouse wheel or keyboard). It shows which settings the camera picks and which you set. |
 | 📸 | **Remote shooting and review** | Save to the PC, the card or both. Instant review with histogram and 100 % zoom, ETTR hint, and presets. |
 | ⏱️ | **Intervalometer → timelapse** | Builds the `.mp4` when finished, with deflicker. |
@@ -54,8 +54,25 @@ Using your camera tethered to a computer (live view, remote control, webcam) usu
 </details>
 
 > [!NOTE]
-> Tested with the **Canon EOS M50 Mark II**. Other [libgphoto2-compatible cameras](http://www.gphoto.org/proj/libgphoto2/support.php)
-> should show live view and shoot, but some controls (sensor zoom, AF point) are Canon-specific.
+> Works with **any camera that [libgphoto2](http://www.gphoto.org/proj/libgphoto2/support.php) supports with live view**
+> (Canon, Nikon, Sony, Fujifilm, Panasonic, OM System/Olympus, Pentax…). The app detects what your camera can do
+> over USB and hides the controls it doesn't support. Developed and tested on a **Canon EOS M50 Mark II**.
+
+### 📷 Camera support
+
+| Feature | Canon EOS / R / M | Nikon | Sony, Fujifilm, Panasonic, others |
+|---|:-:|:-:|:-:|
+| Live view, guides, peaking, zebras, false color, scopes, LUTs | ✅ | ✅ | ✅ |
+| Remote shooting, review, intervalometer, HDR bracketing | ✅ | ✅ | ✅ ¹ |
+| ISO / aperture / shutter / white balance / exp. comp. | ✅ | ✅ | ✅ ¹ |
+| SD card browser · auto-import · virtual webcam | ✅ | ✅ | ✅ ¹ |
+| Remote autofocus | ✅ | ✅ | depends on model |
+| Tap to focus (moves the AF point) | ✅ | — | — |
+| Sensor zoom 5× / 10× for critical focus | ✅ | — | — |
+| Focus stacking (motorized focus) | ✅ | ✅ | — |
+
+¹ Depends on what each model exposes over USB (the app shows only the settings your camera reports).
+Got another camera working? Open an issue with its name and what works, so this table can grow.
 
 ---
 
@@ -97,7 +114,7 @@ Double-click **`install.bat`** and accept the administrator prompt. It sets up e
 
 > [!NOTE]
 > If WSL wasn't installed yet, Windows may ask you to restart: open *Ubuntu* once to create your user and run `install.bat` again.
-> Plug in and turn on the camera before installing so it can be shared with WSL (or later: `usbipd bind --hardware-id 04a9:32f9`).
+> Plug in and turn on the camera before installing so it can be shared with WSL (any brand; or later run `install.bat` again).
 
 Open it from the desktop shortcut or **`Open Liveview.bat`**.
 
@@ -177,12 +194,12 @@ Open-Liveview/
 
 - Live Composite, bulb timer, onion-skin compare, named sessions and star ratings.
 - Video and streaming: record from the app, rack focus, cinema framing lines.
-- Support for other gphoto2 cameras (Sony, Fujifilm, Panasonic…), showing only the controls each one allows.
+- Remote AF, tap to focus and focus stacking for more brands (Sony, Fujifilm, Panasonic): testers welcome.
 
 ---
 
 <div align="center">
 
-Made with ☕ and an M50 Mark II · [MIT](LICENSE) license · Not affiliated with Canon
+Made with ☕ and an M50 Mark II · [MIT](LICENSE) license · Not affiliated with any camera maker
 
 </div>

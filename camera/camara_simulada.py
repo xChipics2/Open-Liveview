@@ -17,6 +17,7 @@ Protocolo: igual que gphoto_server.py (ordenes por stdin, salida binaria por std
 """
 import argparse
 import datetime
+import json
 import os
 import queue
 import struct
@@ -269,6 +270,8 @@ def main():
     ap.add_argument("--video", help="usar un video en bucle en vez de la escena de prueba")
     ap.add_argument("--fps", type=float, default=30.0)
     ap.add_argument("--modo", default="P", choices=["P", "AV", "TV", "Manual"], help="modo del dial simulado")
+    ap.add_argument("--marca", default="canon", choices=["canon", "generica"],
+                    help="canon = M50 Mark II (todo); generica = otra marca sin zoom del sensor, punto AF ni foco manual")
     args = ap.parse_args()
 
     threading.Thread(target=leer_ordenes, daemon=True).start()
@@ -278,7 +281,11 @@ def main():
     importar = None
     sd = SDSimulada(esc)
     periodo = 1.0 / args.fps
+    canon = args.marca == "canon"
+    caps = {"modelo": "Canon EOS M50m2 (simulated)" if canon else "Nikon Z 6 (simulated)", "af": "canon" if canon else "drive",
+            "zoom_sensor": canon, "tocar_af": canon, "foco_manual": "canon" if canon else None}
     mensaje("camara conectada")
+    mensaje("capacidades: " + json.dumps(caps))
     mensaje("energia: autopoweroff=60 (simulada), batterylevel=100%")
     mensaje("autoapagado desactivado mientras la app esta abierta (estaba en 60 s)")
     ajustes = ajustes_simulados(args.modo)
@@ -314,6 +321,10 @@ def main():
                     mensaje(aj.mensaje_ajustes(ajustes))
             elif orden == "sincronizar_hora":
                 mensaje("hora sincronizada")
+            elif orden.startswith("zoom ") and not caps["zoom_sensor"]:
+                mensaje("zoom nativo: 1x")
+            elif orden.startswith("foco ") and not caps["foco_manual"]:
+                mensaje("error: no pude mover el foco (esta camara no permite mover el foco por USB)")
             elif orden.startswith("zoom "):
                 _, nivel, fx, fy = orden.split()
                 zoom = int(nivel) if nivel in ("1", "5", "10") else 1

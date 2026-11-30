@@ -1,5 +1,5 @@
 """
-Guia Aurea (app) - interfaz en WebView2 para la Canon M50 Mark II via gphoto2 en WSL.
+Open Liveview (app) - interfaz para camaras compatibles con gphoto2 (en Windows, via WSL).
 
 - Vista en vivo (MJPEG) con guias de composicion dibujadas en la interfaz (SVG nitido a cualquier tamano)
 - Autoenfoque y disparo real sin congelar la ventana
@@ -14,7 +14,6 @@ import json
 import mimetypes
 import os
 import socket
-import subprocess
 import sys
 import threading
 import time
@@ -25,17 +24,15 @@ import cv2
 
 AQUI = os.path.dirname(os.path.abspath(__file__))          # app/
 RAIZ = os.path.dirname(AQUI)                                # raiz del proyecto (web/, camera/, vendor/)
-sys.path.insert(0, AQUI)
+sys.path[:0] = [AQUI, os.path.join(RAIZ, "camera")]
 import camara  # noqa: E402
 import rutas_extra  # noqa: E402
 import secuencias  # noqa: E402
 import guias_cv  # noqa: E402
+from conexion import USB, abrir_camara_virtual, abrir_carpeta, conectar_camara  # noqa: E402
 
 CARPETA_FOTOS = os.path.join(os.path.expanduser("~"), "Pictures", "GuiaAurea")
 INDEX = os.path.join(RAIZ, "web", "index.html")
-USBIPD = r"C:\Program Files\usbipd-win\usbipd.exe"
-ID_CAMARA = "04a9:32f9"   # Canon EOS M50 Mark II
-SIN_VENTANA = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 # Actualizacion en caliente: archivos cuyo cambio reinicia el servidor de camara / recarga la interfaz
@@ -59,85 +56,6 @@ def firma_archivos(rutas):
         except OSError:
             pass
     return total
-
-
-NOMBRE_WEBCAM = "Open Liveview"
-
-
-def abrir_camara_virtual(w, h):
-    """Webcam virtual. En Windows prefiere Unity Capture registrado como "Open Liveview" (ese es el nombre que ven
-    Zoom, Meet, Discord...); si no esta instalado, usa OBS Virtual Camera. macOS: OBS. Linux: v4l2loopback."""
-    import pyvirtualcam
-    if camara.ES_WINDOWS:
-        intentos = [("unitycapture", NOMBRE_WEBCAM), ("obs", None)]
-    elif sys.platform == "darwin":
-        intentos = [("obs", None)]
-    else:
-        intentos = [("v4l2loopback", None)]
-    error = None
-    for backend, dispositivo in intentos:
-        try:
-            return pyvirtualcam.Camera(width=w, height=h, fps=30, backend=backend, device=dispositivo)
-        except Exception as e:      # ese controlador no esta instalado: probar el siguiente
-            error = e
-    raise RuntimeError(f"instala Unity Capture u OBS ({error})")
-
-
-def abrir_carpeta(ruta):
-    if camara.ES_WINDOWS:
-        os.startfile(ruta)
-    else:
-        subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", ruta])
-
-
-def ejecutar(cmd, timeout=60):
-    try:
-        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           timeout=timeout, creationflags=SIN_VENTANA)
-        return r.returncode, (r.stdout + r.stderr)
-    except Exception as e:
-        return -1, str(e)
-
-
-def camara_en_linux():
-    _, salida = ejecutar(["wsl", "-d", camara.WSL_DISTRO, "-u", "root", "--", "lsusb"], 30)
-    return ID_CAMARA in salida.lower()
-
-
-def camara_en_windows():
-    _, salida = ejecutar([USBIPD, "list"], 30)
-    return ID_CAMARA in salida.lower()
-
-
-def conectar_camara(avisar):
-    """Pasa la camara de Windows a Linux (WSL) con usbipd y verifica que Linux la vea.
-    En Mac/Linux no hace falta: solo se libera la camara si el sistema la tiene tomada."""
-    if not camara.ES_WINDOWS:
-        if sys.platform == "darwin":
-            ejecutar(["killall", "PTPCamera"], 10)          # macOS abre la camara solo (Fotos / Captura de Imagen)
-        else:
-            ejecutar(["pkill", "-f", "gvfs-gphoto2-volume-monitor"], 10)   # GNOME la monta como disco
-        return True
-    ejecutar(["wsl", "-d", camara.WSL_DISTRO, "-u", "root", "--", "pkill", "-f", "gphoto"], 30)  # sesiones viejas
-    if camara_en_linux():
-        return True
-    if not camara_en_windows():
-        avisar("error: no veo la camara por USB. Enciendela y revisa el cable.")
-        return False
-    avisar("conectando la camara a Linux...")
-    for _intento in range(4):
-        ejecutar(["wsl", "-d", camara.WSL_DISTRO, "-u", "root", "--", "true"], 60)   # asegurar que WSL este arriba
-        ejecutar([USBIPD, "detach", "--hardware-id", ID_CAMARA], 30)
-        time.sleep(1)
-        codigo, salida = ejecutar([USBIPD, "attach", "--wsl", "--hardware-id", ID_CAMARA], 60)
-        for _ in range(10):
-            if camara_en_linux():
-                return True
-            time.sleep(0.5)
-        time.sleep(2)
-    avisar("error: no pude pasar la camara a Linux. " + salida.strip().splitlines()[-1][:120] if salida.strip()
-           else "error: no pude pasar la camara a Linux.")
-    return False
 
 
 class App:
@@ -312,6 +230,7 @@ class Manejador(BaseHTTPRequestHandler):
                 "ajustes_version": APP.cam.ajustes_version,
                 "version_web": firma_archivos(archivos_web()),   # si cambia, la pagina se recarga sola
                 "secuencia": APP.sec.estado,
+                "capacidades": APP.cam.capacidades,
                 "error_virtual": APP.error_virtual,
                 "fotos": APP.fotos(),
             })
@@ -439,6 +358,9 @@ def main():
     ap.add_argument("--navegador", action="store_true", help="abrir en el navegador en vez de WebView2")
     ap.add_argument("--virtual", action="store_true", help="arrancar con la camara virtual encendida (imagen limpia)")
     ap.add_argument("--simulada", action="store_true", help="usar la camara simulada (sin camara, sin WSL) para pruebas")
+    ap.add_argument("--usb", help="VID:PID de la camara si hay varias (ver 'usbipd list'); por defecto la primera")
+    ap.add_argument("--marca-simulada", default="canon", choices=["canon", "generica"],
+                    help="camara simulada: canon (todas las funciones) o generica (otra marca)")
     ap.add_argument("--modo-simulado", default="P", choices=["P", "AV", "TV", "Manual"], help="modo del dial simulado")
     ap.add_argument("--sin-ventana", action="store_true", help="solo el servidor (para pruebas automaticas); imprime la URL")
     ap.add_argument("--puerto", type=int, default=0, help="puerto fijo (por defecto uno libre)")
@@ -451,6 +373,8 @@ def main():
     rutas_extra.configurar(APP, lambda: CARPETA_FOTOS)
     APP.cam.simulada = args.simulada
     APP.cam.modo_simulado = args.modo_simulado
+    APP.cam.marca_simulada = args.marca_simulada
+    USB["preferida"] = args.usb
     APP.modo_virtual = 1 if args.virtual else 0
     camara.registrar("---- app iniciada ----")
     threading.Thread(target=APP.vigilante, daemon=True).start()

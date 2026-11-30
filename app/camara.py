@@ -38,6 +38,8 @@ class LectorGphoto:
         self.ajustes_version = 0    # sube cada vez que llegan ajustes nuevos (la UI solo los pide si cambio)
         self.estado_camara = {}     # ultimo "estado:" {bateria, disparos, modo, lente}
         self.modo_simulado = "P"    # modo del dial de la camara simulada
+        self.marca_simulada = "canon"
+        self.capacidades = {}       # ultimo "capacidades:" {modelo, af, zoom_sensor, tocar_af, foco_manual}
         self.sd_lista, self.sd_version = [], 0   # archivos de la tarjeta SD (ultimo "sd:")
         self.sd_minis = {}          # ruta -> JPEG de la miniatura (como mucho 400)
         self.carpeta_importar = None   # funcion -> carpeta de Windows para las fotos del boton fisico
@@ -45,7 +47,7 @@ class LectorGphoto:
     def iniciar(self):
         aqui = CARPETA_CAMARA
         if self.simulada:
-            cmd = [sys.executable, os.path.join(aqui, "camara_simulada.py"), "--modo", self.modo_simulado]
+            cmd = [sys.executable, os.path.join(aqui, "camara_simulada.py"), "--modo", self.modo_simulado, "--marca", self.marca_simulada]
         elif ES_WINDOWS:
             cmd = ["wsl", "-d", WSL_DISTRO, "-u", "root", "--", "python3", a_ruta_wsl(os.path.join(aqui, "gphoto_server.py"))]
         else:
@@ -91,6 +93,12 @@ class LectorGphoto:
                     try:
                         self.ajustes = json.loads(texto[9:])
                         self.ajustes_version += 1
+                    except ValueError:
+                        pass
+                    continue
+                if texto.startswith("capacidades: "):
+                    try:
+                        self.capacidades = json.loads(texto[13:])
                     except ValueError:
                         pass
                     continue

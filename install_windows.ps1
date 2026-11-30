@@ -4,7 +4,9 @@
 
 $ErrorActionPreference = "Continue"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$CameraId = "04a9:32f9"          # Canon EOS M50 Mark II (change it for another camera: usbipd list)
+# Camera makers (USB vendor id): Canon, Nikon, Sony, Fujifilm, Panasonic, OM System/Olympus, Pentax, Leica, Sigma, GoPro
+$CameraVendors = "04a9", "04b0", "054c", "04cb", "04da", "07b4", "25fb", "0a17", "1a98", "1003", "2672"
+$NotCamera = "print|scan|pixma|selphy|imageclass|lbp|controller|dualsense|headset|keyboard|mouse|audio|bluetooth|wireless|hub|storage|card reader"
 $WebcamName = "Open Liveview"
 
 function Step($text) { Write-Host "`n==> $text" -ForegroundColor Yellow }
@@ -50,9 +52,18 @@ if (-not (Test-Path $usbipd)) {
 }
 if (Test-Path $usbipd) {
     Ok "usbipd-win"
-    & $usbipd bind --hardware-id $CameraId 2>$null
-    if ($LASTEXITCODE -eq 0) { Ok "Camera $CameraId shared with WSL" }
-    else { Warn "Camera not connected now: plug it in, turn it on and run: usbipd bind --hardware-id $CameraId" }
+    # share every connected camera with WSL (any brand supported by gphoto2)
+    $found = 0
+    foreach ($line in (& $usbipd list)) {
+        if ($line -match '\b([0-9a-f]{4}):([0-9a-f]{4})\b\s+(.+?)\s{2,}') {
+            $vid = $Matches[1]; $id = "$($Matches[1]):$($Matches[2])"; $name = $Matches[3]
+            if ($CameraVendors -contains $vid -and $name -notmatch $NotCamera) {
+                & $usbipd bind --hardware-id $id 2>$null
+                Ok "Camera shared with WSL: $name ($id)"; $found++
+            }
+        }
+    }
+    if ($found -eq 0) { Warn "No camera connected now. Plug it in, turn it on and run install.bat again (or: usbipd bind --hardware-id VID:PID)" }
 } else { Warn "usbipd-win was not installed (install it from https://github.com/dorssel/usbipd-win/releases)" }
 
 # 4) virtual webcam named "Open Liveview" (Unity Capture, MIT, shipped in vendor\unitycapture)
