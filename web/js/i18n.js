@@ -93,7 +93,7 @@ const EN = {
   "Pantalla completa (F)": "Fullscreen (F)", "Mostrar / ocultar panel": "Show / hide panel",
   "Mostrar u ocultar el panel (Tab)": "Show or hide the panel (Tab)", "Guías (H)": "Guides (H)",
   "Focus peaking (E)": "Focus peaking (E)", "Zebras (Z)": "Zebras (Z)", "Falso color (X)": "False color (X)",
-  "Medidores (M)": "Scopes (M)", "Cámara virtual (para Zoom, Discord, OBS…)": "Virtual camera (for Zoom, Discord, OBS…)",
+  "Medidores (M)": "Scopes (M)", "Cámara virtual (Zoom, Meet, Discord, OBS…)": "Virtual camera (Zoom, Meet, Discord, OBS…)",
   // avisos
   "Cámara conectada": "Camera connected", "🔌 Conectando la cámara…": "🔌 Connecting the camera…",
   "🔄 Aplicando una actualización de la app…": "🔄 Applying an app update…",
@@ -123,6 +123,7 @@ const EN = {
 
 // trozos que pueden aparecer dentro de textos que cambian (numeros, nombres de archivo, errores del servidor)
 const EN_TROZOS = [
+  [/^No pude abrir la camara virtual: /, "Couldn't open the virtual camera: "], [/instala Unity Capture u OBS/, "install Unity Capture or OBS"],
   [/^(\d+)( ·|\.) (Áurea \+ espiral|Espiral áurea|Cuadrícula phi|Tercios|Triángulos áureos|Simetría dinámica|Armadura armónica|Rectángulos áureos|Zonas seguras)$/,
     (m, n, sep, nombre) => n + sep + " " + EN[nombre]],
   [/(\d+) fotos$/, "$1 shots"], [/^Modo (\S+)$/, "Mode $1"],

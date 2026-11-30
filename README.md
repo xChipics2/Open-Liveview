@@ -180,6 +180,31 @@ Opens the full app with a **simulated camera** (a test scene with two focus plan
 
 ---
 
+## 📹 Virtual webcam named “Open Liveview”
+
+The **Virtual camera** buttons (*Clean* / *With guides*) send the live view to Zoom, Meet, Discord, OBS…
+The name those apps show comes from the virtual camera driver:
+
+| System | Driver | Name shown |
+|---|---|---|
+| 🪟 Windows | [Unity Capture](https://github.com/schellingb/UnityCapture) (recommended) | **Open Liveview** |
+| 🪟 Windows | [OBS Studio](https://obsproject.com) (fallback) | OBS Virtual Camera |
+| 🍎 macOS | [OBS Studio](https://obsproject.com) | OBS Virtual Camera |
+| 🐧 Linux | `v4l2loopback` | whatever you set in `card_label` |
+
+**Windows (Unity Capture):**
+1. Download the repository as ZIP from [github.com/schellingb/UnityCapture](https://github.com/schellingb/UnityCapture) and unzip it to a permanent folder (e.g. `C:\Tools\UnityCapture`). Don't move it afterwards.
+2. In the `Install` folder, right-click **`InstallCustomName.bat`** → **Run as administrator**, and type the name **`Open Liveview`** exactly.
+3. Restart the app. It uses *Open Liveview* automatically, and falls back to OBS if Unity Capture isn't installed.
+
+To remove it, run `Uninstall.bat` (as administrator) from the same folder.
+
+**Linux:**
+```bash
+sudo apt install v4l2loopback-dkms   # Fedora: akmod-v4l2loopback · Arch: v4l2loopback-dkms
+sudo modprobe v4l2loopback devices=1 exclusive_caps=1 card_label="Open Liveview"
+```
+
 ## ⌨️ Shortcuts
 
 | Key | Action | Key | Action |

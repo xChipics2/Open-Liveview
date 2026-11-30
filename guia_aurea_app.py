@@ -60,6 +60,28 @@ def firma_archivos(rutas):
     return total
 
 
+NOMBRE_WEBCAM = "Open Liveview"
+
+
+def abrir_camara_virtual(w, h):
+    """Webcam virtual. En Windows prefiere Unity Capture registrado como "Open Liveview" (ese es el nombre que ven
+    Zoom, Meet, Discord...); si no esta instalado, usa OBS Virtual Camera. macOS: OBS. Linux: v4l2loopback."""
+    import pyvirtualcam
+    if camara.ES_WINDOWS:
+        intentos = [("unitycapture", NOMBRE_WEBCAM), ("obs", None)]
+    elif sys.platform == "darwin":
+        intentos = [("obs", None)]
+    else:
+        intentos = [("v4l2loopback", None)]
+    error = None
+    for backend, dispositivo in intentos:
+        try:
+            return pyvirtualcam.Camera(width=w, height=h, fps=30, backend=backend, device=dispositivo)
+        except Exception as e:      # ese controlador no esta instalado: probar el siguiente
+            error = e
+    raise RuntimeError(f"instala Unity Capture u OBS ({error})")
+
+
 def abrir_carpeta(ruta):
     if camara.ES_WINDOWS:
         os.startfile(ruta)
@@ -192,13 +214,12 @@ class App:
                 if self.vcam is not None:
                     self.vcam.close()
                 try:
-                    import pyvirtualcam
-                    self.vcam = pyvirtualcam.Camera(width=w, height=h, fps=30, backend="obs")
+                    self.vcam = abrir_camara_virtual(w, h)
                     self.error_virtual = ""
                 except Exception as e:
                     self.vcam = None
                     self.modo_virtual = 0
-                    self.error_virtual = f"No pude abrir OBS Virtual Camera: {e}"
+                    self.error_virtual = f"No pude abrir la camara virtual: {e}"
                     continue
             if self.modo_virtual == 2:
                 e = dict(self.estado_guias)
