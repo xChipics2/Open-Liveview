@@ -188,17 +188,14 @@ El nombre que esas apps muestran lo pone el controlador de la cámara virtual:
 
 | Sistema | Controlador | Nombre que aparece |
 |---|---|---|
-| 🪟 Windows | [Unity Capture](https://github.com/schellingb/UnityCapture) (recomendado) | **Open Liveview** |
+| 🪟 Windows | Integrada (Unity Capture, un clic) | **Open Liveview** |
 | 🪟 Windows | [OBS Studio](https://obsproject.com) (alternativa) | OBS Virtual Camera |
 | 🍎 macOS | [OBS Studio](https://obsproject.com) | OBS Virtual Camera |
 | 🐧 Linux | `v4l2loopback` | el que pongas en `card_label` |
 
-**Windows (Unity Capture):**
-1. Descarga el repositorio en ZIP desde [github.com/schellingb/UnityCapture](https://github.com/schellingb/UnityCapture) y descomprímelo en una carpeta fija (p. ej. `C:\Tools\UnityCapture`). No la muevas después.
-2. En la carpeta `Install`, clic derecho en **`InstallCustomName.bat`** → **Ejecutar como administrador**, y escribe el nombre **`Open Liveview`** exactamente así.
-3. Reinicia la app: usa *Open Liveview* sola, y si Unity Capture no está instalado vuelve a OBS.
-
-Para quitarlo, ejecuta `Uninstall.bat` (como administrador) desde la misma carpeta.
+**Windows: integrada.** Abre **⚙ Ajustes → Webcam virtual → 📹 Instalar** y acepta el permiso de administrador de Windows (una sola vez).
+Open Liveview incluye el filtro [Unity Capture](https://github.com/schellingb/UnityCapture) (MIT) en `vendor/unitycapture/`
+y lo registra como **Open Liveview**. *Desinstalar* está en el mismo lugar. Sin ella, la app usa OBS Virtual Camera.
 
 **Linux:**
 ```bash

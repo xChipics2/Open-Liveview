@@ -4,6 +4,8 @@ guia_aurea_app.py llama a get()/post() antes de sus propias rutas; si devuelven 
 """
 from urllib.parse import unquote
 
+import webcam_windows
+
 APP = None
 BASE = None            # funcion -> carpeta raiz de las fotos (~/Pictures/GuiaAurea o --fotos)
 _pedidas = set()       # miniaturas ya pedidas a la camara
@@ -30,7 +32,9 @@ def _bytes(h, cuerpo, tipo, codigo=200):
 
 def get(h, url):
     p = url.path
-    if p == "/api/sd":
+    if p == "/api/webcam":
+        h._json({"disponible": webcam_windows.disponible(), "instalada": webcam_windows.instalada()})
+    elif p == "/api/sd":
         h._json({"version": APP.cam.sd_version, "lista": APP.cam.sd_lista})
     elif p.startswith("/sd_mini/"):
         ruta = unquote(p[len("/sd_mini"):])
@@ -54,7 +58,10 @@ def _rutas_sd(datos):
 
 def post(h, url, datos):
     p = url.path
-    if p == "/api/sd/listar":
+    if p == "/api/webcam":
+        ok = webcam_windows.instalar() if datos.get("accion") == "instalar" else webcam_windows.desinstalar()
+        h._json({"ok": bool(ok)})
+    elif p == "/api/sd/listar":
         _pedidas.clear()
         APP.cam.sd("listar")
         h._json({"ok": True})

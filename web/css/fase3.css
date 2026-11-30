@@ -23,6 +23,8 @@
 .foco-bot { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 8px; }
 .foco-bot .btn { justify-content: center; }
 .fila-num small { color: var(--muted); }
+.dos-bot { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
+.dos-bot .btn { justify-content: center; height: 32px; }
 #bTarjeta { justify-content: center; }
 .sd-caja { width: min(980px, 94vw); }
 .sd-barra { display: flex; gap: 8px; margin-bottom: 10px; }

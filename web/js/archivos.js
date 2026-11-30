@@ -46,7 +46,28 @@ async function borrarSD() {
   if (r) { toast(`🗑 ${r.n} archivos borrados de la tarjeta`, "ok"); SD.version = -1; esperarSD(5); }
 }
 
+// ---------- webcam virtual con nombre propio (Windows) ----------
+async function estadoWebcam(repetir = 0) {
+  const r = await api("/api/webcam"); if (!r) return;
+  $("secWebcam").style.display = r.disponible ? "" : "none";
+  if (!r.disponible) return;
+  $("webcamInfo").innerHTML = r.instalada
+    ? "✓ Zoom, Meet, Discord y OBS ven la webcam <b>Open Liveview</b>. Actívala con los botones «Cámara virtual»."
+    : "Instálala una vez para que Zoom, Meet, Discord y OBS vean la webcam <b>Open Liveview</b>. Windows pedirá permiso de administrador.";
+  $("bWebcamInst").style.display = r.instalada ? "none" : ""; $("bWebcamDesinst").style.display = r.instalada ? "" : "none";
+  if (repetir > 0) setTimeout(() => estadoWebcam(repetir - 1), 2000);
+}
+async function accionWebcam(accion) {
+  const r = await api("/api/webcam", { accion });
+  if (!r || !r.ok) return toast("⚠ Cancelado: hace falta aceptar el permiso de administrador", "err");
+  toast(accion === "instalar" ? "📹 Instalando la webcam Open Liveview…" : "Desinstalando la webcam…", "ok");
+  estadoWebcam(10);
+}
+
 function construirArchivos() {
+  $("bWebcamInst").onclick = () => accionWebcam("instalar");
+  $("bWebcamDesinst").onclick = () => { if (confirm("¿Desinstalar la webcam Open Liveview?")) accionWebcam("desinstalar"); };
+  estadoWebcam();
   $("bTarjeta").onclick = abrirSD;
   $("sdCerrar").onclick = () => $("modalSD").classList.remove("on");
   $("modalSD").onclick = ev => { if (ev.target.id === "modalSD") $("modalSD").classList.remove("on"); };
