@@ -28,7 +28,7 @@ Using your camera tethered to a computer (live view, remote control, webcam) usu
 **Open Liveview is free and open source.** It is built on [libgphoto2](http://www.gphoto.org/) and runs on Windows, macOS and Linux.
 
 > [!NOTE]
-> The interface is currently in **Spanish**. English translation is planned.
+> The interface is in **English and Spanish**. Switch with the **EN / ES** button in the top bar (it follows your system language by default).
 
 ## ✨ Features
 
@@ -223,7 +223,6 @@ Tests need `pip install pytest ruff playwright`. The UI tests use Microsoft Edge
 
 ## 🗺️ Roadmap
 
-- English interface.
 - Live Composite, bulb timer, onion-skin compare, named sessions and star ratings.
 - Video and streaming: record from the app, rack focus, cinema framing lines.
 - Support for other gphoto2 cameras (Sony, Fujifilm, Panasonic…), showing only the controls each one allows.

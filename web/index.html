@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guía Áurea</title>
+<title>Open Liveview</title>
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/fase2.css">
 <link rel="stylesheet" href="css/fase3.css">
@@ -14,7 +14,7 @@
   <header>
     <div class="brand">
       <svg viewBox="0 0 40 26" fill="none" stroke="#f2c14e" stroke-width="2"><rect x="1" y="1" width="38" height="24" rx="2"/><path d="M15.7 1v24M1 15.7h14.7M25 15.7v9.3M15.7 20.4H25"/></svg>
-      Guía Áurea
+      Open Liveview
     </div>
     <div class="status"><span class="dot" id="dot"></span><span id="estado">Conectando con la cámara…</span></div>
     <div class="infocam" id="infocam"></div>
@@ -26,6 +26,7 @@
     <button class="btn" id="bAF" title="Autoenfoque">◎ Enfocar <kbd>K</kbd></button>
     <button class="btn primary" id="bFoto" title="Tomar foto">● Foto <kbd>Espacio</kbd></button>
     <button class="btn icono" id="bFull" title="Pantalla completa (F)">⛶</button>
+    <button class="btn icono idioma" id="bIdioma" title="Idioma / Language">EN</button>
     <button class="btn icono" id="bAtajos" title="Atajos de teclado (?)">?</button>
     <button class="btn icono" id="bLateral" title="Mostrar u ocultar el panel (Tab)">☰</button>
   </header>
@@ -289,6 +290,7 @@
 </div>
 <div class="toasts" id="toasts"></div>
 
+<script src="js/i18n.js"></script>
 <script src="js/estado.js"></script>
 <script src="js/guias.js"></script>
 <script src="js/asistentes.js"></script>

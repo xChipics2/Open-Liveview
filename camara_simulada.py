@@ -137,10 +137,10 @@ def escena_base():
     # cuadricula de lineas finas en el fondo (detalle para el zoom)
     for gx in range(80, 900, 24):
         cv2.line(img, (gx, 380), (gx, 1450), (200, 200, 200), 1)
-    cv2.putText(img, "FONDO  -  Guia Aurea camara simulada", (110, 1530), cv2.FONT_HERSHEY_SIMPLEX, 2.0, (230, 230, 230), 3, cv2.LINE_AA)
+    cv2.putText(img, "BACKGROUND  -  Open Liveview simulated camera", (110, 1530), cv2.FONT_HERSHEY_SIMPLEX, 2.0, (230, 230, 230), 3, cv2.LINE_AA)
     # zona casi quemada (para zebras) arriba a la derecha
     cv2.rectangle(img, (1950, 80), (2330, 330), (252, 252, 252), -1)
-    cv2.putText(img, "LUZ", (2060, 230), cv2.FONT_HERSHEY_SIMPLEX, 2.4, (200, 200, 200), 5, cv2.LINE_AA)
+    cv2.putText(img, "LIGHT", (2060, 230), cv2.FONT_HERSHEY_SIMPLEX, 2.4, (200, 200, 200), 5, cv2.LINE_AA)
     return img
 
 
@@ -151,7 +151,7 @@ def capa_sujeto():
     mascara = np.zeros((ALTO, ANCHO), np.float32)
     cv2.circle(capa, (cx, cy), r, (120, 150, 205), -1, cv2.LINE_AA)       # tono piel (BGR)
     cv2.circle(mascara, (cx, cy), r, 1.0, -1, cv2.LINE_AA)
-    for k, texto in enumerate(("SUJETO", "enfoca aqui", "texto fino 0123456789")):
+    for k, texto in enumerate(("SUBJECT", "focus here", "fine text 0123456789")):
         escala = (2.6, 1.6, 1.0)[k]
         (tw, th), _ = cv2.getTextSize(texto, cv2.FONT_HERSHEY_SIMPLEX, escala, 2)
         cv2.putText(capa, texto, (cx - tw // 2, cy - 90 + k * 110), cv2.FONT_HERSHEY_SIMPLEX, escala, (30, 30, 40), 2, cv2.LINE_AA)

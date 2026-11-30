@@ -24,8 +24,11 @@ def test_servidor_se_reinicia_solo(app_simulada):
             time.sleep(0.3)
         assert app_simulada.get("/api/estado")["conectada"]
     finally:
+        m = app_simulada.get("/api/estado")["total"]
         os.utime(ruta, (st.st_atime, st.st_mtime))
-        time.sleep(4)   # dejar que el reinicio por la restauracion termine antes de otras pruebas
+        # la restauracion provoca OTRO reinicio: esperarlo entero antes de seguir con otras pruebas
+        msgs = app_simulada.esperar_mensaje("actualizando el servidor", desde=m, timeout=20)
+        app_simulada.esperar_mensaje("camara conectada", desde=m + len(msgs) - 1, timeout=30)
         t = time.time()
         while not app_simulada.get("/api/estado")["conectada"] and time.time() - t < 30:
             time.sleep(0.3)

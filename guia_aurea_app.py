@@ -454,7 +454,7 @@ def main():
                 time.sleep(1)
         else:
             import webview
-            webview.create_window("Guia Aurea - Canon M50 Mark II", url, width=1400, height=880,
+            webview.create_window("Open Liveview", url, width=1400, height=880,
                                   min_size=(900, 600), background_color="#111214")
             webview.start(gui="edgechromium" if camara.ES_WINDOWS else None)
     except KeyboardInterrupt:

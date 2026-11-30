@@ -27,6 +27,9 @@ intervalómetro, bracketing HDR, apilado de enfoque y explorador de la tarjeta S
 Usar la cámara conectada al PC (vista en vivo, control remoto, webcam) suele requerir programas de pago o con suscripción.
 **Open Liveview es gratis y de código abierto**: usa [libgphoto2](http://www.gphoto.org/) y funciona en Windows, macOS y Linux.
 
+> [!NOTE]
+> La interfaz está en **español e inglés**. Cambia con el botón **ES / EN** de la barra superior (por defecto usa el idioma del sistema).
+
 ## ✨ Qué hace
 
 | | Función | Detalles |
