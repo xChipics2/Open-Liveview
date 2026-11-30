@@ -1,0 +1,21 @@
+[project]
+name = "open-liveview"
+version = "0.3.0"
+description = "Guias de composicion y asistentes tipo Magic Lantern para la Canon M50 Mark II (gphoto2; Windows via WSL, macOS y Linux)"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+
+[tool.ruff.lint]
+# errores reales y codigo muerto; no se fuerza estilo para no reescribir todo el proyecto
+select = ["E9", "F", "B", "PLE"]
+ignore = ["E701", "E702", "B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "camara: necesita la Canon conectada (se omite por defecto; correr con -m camara)",
+]

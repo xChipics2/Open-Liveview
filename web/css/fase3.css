@@ -1,0 +1,35 @@
+/* Guia Aurea - fase 3: secuencias (intervalometro, bracketing) y barra de progreso */
+.tabs button span { font-size: 10.5px; }
+.tarjeta { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 14px; }
+.tarjeta h3 { color: var(--text); text-transform: none; letter-spacing: 0; font-size: 14px; margin-bottom: 10px; }
+.fila-num { display: flex; align-items: center; gap: 8px; margin: 7px 0; color: var(--muted); font-size: 13px; }
+.fila-num label { width: 64px; }
+.fila-num input { width: 90px; height: 30px; background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 0 8px; font: inherit; }
+.resumen { font-size: 12px; color: var(--muted); margin: 8px 0; line-height: 1.45; }
+.resumen b { color: var(--text); }
+.btn.ancho { width: 100%; justify-content: center; margin-top: 6px; }
+.panel[data-panel="secuencias"] .fila-sel select { background: var(--panel); }
+
+.progreso { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 4; display: none;
+  align-items: center; gap: 12px; background: #000c; border: 1px solid #ffffff22; border-radius: 12px; padding: 8px 10px 8px 14px;
+  min-width: 360px; max-width: 90%; }
+.progreso.on { display: flex; }
+.prog-txt { display: flex; flex-direction: column; font-size: 12px; color: #ccc; min-width: 0; }
+.prog-txt b { color: var(--gold); font-size: 13px; }
+.prog-barra { flex: 1; height: 6px; background: #ffffff1f; border-radius: 4px; overflow: hidden; min-width: 80px; }
+.prog-barra div { height: 100%; width: 0; background: var(--gold); transition: width .3s; }
+.progreso .btn { height: 30px; }
+.foco-bot { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 8px; }
+.foco-bot .btn { justify-content: center; }
+.fila-num small { color: var(--muted); }
+#bTarjeta { justify-content: center; }
+.sd-caja { width: min(980px, 94vw); }
+.sd-barra { display: flex; gap: 8px; margin-bottom: 10px; }
+.sd-barra span { flex: 1; }
+.sd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; max-height: 62vh; overflow: auto; }
+.sd-item { border: 2px solid var(--line); border-radius: 9px; background: var(--panel-2); cursor: pointer; overflow: hidden; user-select: none; }
+.sd-item.sel { border-color: var(--gold); }
+.sd-item .img { aspect-ratio: 3 / 2; display: grid; place-items: center; background: #000; color: var(--muted); font-size: 12px; }
+.sd-item img { width: 100%; height: 100%; object-fit: cover; }
+.sd-item div.n { font-size: 11px; padding: 4px 6px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

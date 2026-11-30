@@ -1,0 +1,7 @@
+# Guía Áurea — dependencias de Python (Windows, macOS y Linux)
+numpy>=1.26
+opencv-python>=4.9        # con ventanas: NO usar opencv-python-headless
+pywebview>=5.0            # ventana de la app (WebView2 en Windows, WebKit en macOS, GTK/Qt en Linux)
+pyvirtualcam>=0.11        # opcional: cámara virtual (necesita OBS instalado)
+pythonnet>=3.0; sys_platform == "win32"
+gphoto2>=2.5; sys_platform != "win32"   # en Windows gphoto2 va dentro de WSL (ver README)

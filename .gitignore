@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Registro de la app (se genera al usarla)
+guia_aurea.log
+
+# Resultados de pruebas (capturas, videos)
+tests/salida/
+test-results/
+
+# Editor / sistema
+.vscode/
+Thumbs.db
+desktop.ini
+
+# Notas internas de desarrollo y herramientas de investigacion (no hacen falta para usar la app)
+CLAUDE.md
+.claude/
+herramientas/

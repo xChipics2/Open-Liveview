@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía Áurea</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/fase2.css">
+<link rel="stylesheet" href="css/fase3.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 26'%3E%3Crect width='40' height='26' rx='3' fill='%23111214'/%3E%3Cpath d='M15.7 1v24M1 15.7h14.7M25 15.7v9.3M15.7 20.4H25' stroke='%23f2c14e' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 40 26" fill="none" stroke="#f2c14e" stroke-width="2"><rect x="1" y="1" width="38" height="24" rx="2"/><path d="M15.7 1v24M1 15.7h14.7M25 15.7v9.3M15.7 20.4H25"/></svg>
+      Guía Áurea
+    </div>
+    <div class="status"><span class="dot" id="dot"></span><span id="estado">Conectando con la cámara…</span></div>
+    <div class="infocam" id="infocam"></div>
+    <div class="spacer"></div>
+    <div class="seg" title="Cámara virtual (para Zoom, Discord, OBS…)">
+      <span class="lbl"><span class="largo">Cámara virtual</span><span class="corto">📹</span></span>
+      <button data-v="0">Apagada</button><button data-v="1">Limpia</button><button data-v="2">Con guías</button>
+    </div>
+    <button class="btn" id="bAF" title="Autoenfoque">◎ Enfocar <kbd>K</kbd></button>
+    <button class="btn primary" id="bFoto" title="Tomar foto">● Foto <kbd>Espacio</kbd></button>
+    <button class="btn icono" id="bFull" title="Pantalla completa (F)">⛶</button>
+    <button class="btn icono" id="bAtajos" title="Atajos de teclado (?)">?</button>
+    <button class="btn icono" id="bLateral" title="Mostrar u ocultar el panel (Tab)">☰</button>
+  </header>
+
+  <main id="main">
+    <div class="lienzo" id="lienzo">
+      <div class="stage" id="stage">
+        <img id="vivo" alt="">
+        <canvas id="gl"></canvas>
+        <svg id="ov" preserveAspectRatio="none"></svg>
+        <div id="scopes"><canvas id="cHist" width="256" height="150"></canvas><canvas id="cWave" width="256" height="150"></canvas><canvas id="cVec" class="vec" width="150" height="150"></canvas></div>
+        <div class="badge" id="badge"></div>
+        <div class="foco" id="foco"></div>
+        <div id="minimapa"><div id="mmRect"></div></div>
+        <!-- botones rapidos sobre la imagen -->
+        <div class="herramientas" id="herramientas">
+          <button data-h="visible" title="Guías (H)">◫</button>
+          <button data-h="peak" title="Focus peaking (E)">◎</button>
+          <button data-h="zebra" title="Zebras (Z)">▨</button>
+          <button data-h="falso" title="Falso color (X)">◐</button>
+          <button data-h="medidor" title="Medidores (M)">▁▃▅</button>
+        </div>
+        <div class="placeholder" id="ph"><div><div class="spin"></div>Esperando la imagen de la cámara…<br><small id="phMsg">Enciéndela en modo P y espera unos segundos.</small></div></div>
+        <div class="flash" id="flash"></div>
+        <div class="progreso" id="progreso"><div class="prog-txt"><b id="progTitulo"></b><span id="progDetalle"></span></div>
+          <div class="prog-barra"><div id="progRelleno"></div></div><button class="btn" id="bDetenerSec">■ Detener</button></div>
+      </div>
+    </div>
+    <!-- barra de exposicion (siempre visible) -->
+    <div class="expo" id="expo">
+      <div class="modo" id="expoModo" title="Modo del dial de la cámara">P</div>
+      <div class="expo-items" id="expoItems"></div>
+      <button class="ettr" id="ettr" title="Sugerencia de exposición (ETTR): clic para aplicarla"></button>
+    </div>
+  </main>
+
+  <aside id="lateral">
+    <nav class="tabs" id="tabs">
+      <button data-tab="camara">📷<span>Cámara</span></button>
+      <button data-tab="composicion">◫<span>Composición</span></button>
+      <button data-tab="asistentes">🎯<span>Asistentes</span></button>
+      <button data-tab="secuencias">🎞<span>Secuencias</span></button>
+      <button data-tab="ajustes">⚙<span>Ajustes</span></button>
+    </nav>
+
+    <!-- ===== CAMARA ===== -->
+    <section class="panel" data-panel="camara">
+      <div class="aviso-modo" id="avisoModo"></div>
+      <div class="sec">
+        <h3>Enfoque</h3>
+        <div class="fila-sel"><label>Método AF</label><select data-aj="afmethod"></select></div>
+        <div class="fila-sel"><label>Modo AF</label><select data-aj="focusmode"></select></div>
+      </div>
+      <div class="sec">
+        <h3>Medición y color</h3>
+        <div class="fila-sel"><label>Medición</label><select data-aj="meteringmode"></select></div>
+        <div class="fila-sel"><label>Estilo de imagen</label><select data-aj="picturestyle"></select></div>
+        <div class="fila-sel" id="filaKelvin"><label>Temperatura (K)</label><select data-aj="colortemperature"></select></div>
+      </div>
+      <div class="sec">
+        <h3>Disparo</h3>
+        <div class="fila-sel"><label>Avance</label><select data-aj="drivemode"></select></div>
+        <div class="fila-sel"><label>Bracketing (AEB)</label><select data-aj="aeb"></select></div>
+        <div class="fila-sel"><label>Formato</label><select data-aj="imageformat"></select></div>
+        <div class="fila-sel"><label>Guardar fotos en</label><select data-aj="capturetarget"></select></div>
+      </div>
+      <div class="sec">
+        <h3>Preajustes</h3>
+        <div class="preajustes" id="preajustes"></div>
+        <button class="btn" id="bGuardarPre" style="height:32px;margin-top:8px">＋ Guardar ajustes actuales</button>
+      </div>
+          <button class="btn ancho" id="bTarjeta">💾 Explorar la tarjeta SD <span class="tecla">T</span></button>
+</section>
+
+    <!-- ===== COMPOSICION ===== -->
+    <section class="panel" data-panel="composicion">
+      <div class="sec">
+        <h3>Plantilla <span class="tecla">1–9 · P/O</span></h3>
+        <div class="grid" id="tpls"></div>
+      </div>
+      <div class="sec">
+        <h3>Orientación de la espiral <span class="tecla">R</span></h3>
+        <div class="orient" id="orient"></div>
+      </div>
+      <div class="sec">
+        <h3>Proporción <span class="tecla">A</span></h3>
+        <div class="chips" id="props"></div>
+      </div>
+      <div class="sec">
+        <h3>Estilo de las guías</h3>
+        <div class="row"><label>Grosor</label><input type="range" id="grosor" min="1" max="6" step="0.5" value="2"><output id="oGrosor">2</output></div>
+        <div class="row"><label>Opacidad</label><input type="range" id="opac" min="20" max="100" step="5" value="90"><output id="oOpac">90%</output></div>
+        <div class="row"><label>Color</label><div class="colors" id="colors"></div></div>
+        <div class="toggle" style="margin-top:10px">Mostrar guías <span class="tecla">H</span><button class="switch on" id="sGuias"></button></div>
+      </div>
+    </section>
+
+    <!-- ===== ASISTENTES ===== -->
+    <section class="panel" data-panel="asistentes">
+      <div class="sec">
+        <h3>Enfoque y exposición</h3>
+        <div class="toggle">Focus peaking <span class="tecla">E</span><button class="switch" id="sPeak"></button></div>
+        <div class="sub" id="subPeak">
+          <div class="row"><label>Sensib.</label><input type="range" id="peakSens" min="1" max="10" step="1" value="6"><output id="oPeak">6</output></div>
+          <div class="row"><label>Color</label><div class="colors" id="peakColors"></div></div>
+        </div>
+        <div class="toggle" style="margin-top:8px">Zebras <span class="tecla">Z</span><button class="switch" id="sZebra"></button></div>
+        <div class="sub" id="subZebra">
+          <div class="row"><label>Umbral</label><input type="range" id="zebraThr" min="70" max="100" step="1" value="95"><output id="oZebra">95%</output></div>
+        </div>
+        <div class="toggle" style="margin-top:8px">Falso color <span class="tecla">X</span><button class="switch" id="sFalse"></button></div>
+        <div class="sub" id="subFalse">
+          <div class="leyenda" title="Negro recortado · Sombras · Gris 18% · Piel · Casi quemado · Quemado">
+            <span style="background:#7a2bd6"></span><span style="background:#1f5bff"></span><span style="background:#444"></span><span style="background:#2fd35b"></span><span style="background:#777"></span><span style="background:#ff7ad9"></span><span style="background:#aaa"></span><span style="background:#ffe14a"></span><span style="background:#ff3030"></span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px"><span>Negro</span><span>Gris 18%</span><span>Piel</span><span>Quemado</span></div>
+        </div>
+      </div>
+      <div class="sec">
+        <h3>Medidores <span class="tecla">M</span></h3>
+        <div class="chips" id="medidores"></div>
+      </div>
+      <div class="sec">
+        <div class="toggle"><h3 style="margin:0">Zoom <span class="tecla">L · rueda</span></h3><span id="zoomTxt" style="color:var(--gold);font-weight:600">1.0×</span></div>
+        <div class="row"><input type="range" id="zoomSlider" min="0" max="1000" step="1" value="0" style="flex:1"></div>
+        <div class="chips" id="zooms"></div>
+        <div class="toggle" style="margin-top:8px;font-size:13px">Zoom del sensor (nítido desde 5×)<button class="switch on" id="sSensor"></button></div>
+      </div>
+      <div class="sec">
+        <h3>LUT de monitoreo <span class="tecla">U</span></h3>
+        <div class="row" style="margin-top:0">
+          <button class="btn" id="bLut" style="height:30px">Cargar .cube</button>
+          <span class="lutname" id="lutName">Ninguna</span>
+          <button class="switch" id="sLut"></button>
+        </div>
+        <div class="row"><label>Intensidad</label><input type="range" id="lutMix" min="0" max="100" step="5" value="100"><output id="oLut">100%</output></div>
+        <input type="file" id="fLut" accept=".cube" style="display:none">
+      </div>
+    </section>
+
+    <!-- ===== SECUENCIAS ===== -->
+    <section class="panel" data-panel="secuencias">
+      <div class="sec tarjeta">
+        <h3>⏱ Intervalómetro y timelapse</h3>
+        <div class="fila-num"><label>Cada</label><input type="number" id="intSeg" min="0" max="86400" step="0.5" value="5"><span>segundos</span></div>
+        <div class="fila-num"><label>Fotos</label><input type="number" id="intCant" min="2" max="9999" step="1" value="60"></div>
+        <div class="toggle" style="margin-top:6px">Crear video al terminar<button class="switch on" id="sIntVideo"></button></div>
+        <div class="fila-sel"><label>Cuadros por segundo</label><select id="intFps"><option>24</option><option>25</option><option selected>30</option><option>60</option></select></div>
+        <div class="toggle">Deflicker (parpadeo)<button class="switch on" id="sIntDefl"></button></div>
+        <div class="resumen" id="intResumen"></div>
+        <button class="btn primary ancho" id="bIntervalo">▶ Iniciar intervalómetro</button>
+      </div>
+      <div class="sec tarjeta">
+        <h3>◐ Bracketing HDR</h3>
+        <div class="chips" id="bkFotos"></div>
+        <div class="fila-sel"><label>Paso entre fotos</label><select id="bkPaso"><option value="0.3333">⅓ EV</option><option value="0.6667">⅔ EV</option><option value="1" selected>1 EV</option><option value="1.3333">1⅓ EV</option><option value="2">2 EV</option></select></div>
+        <div class="toggle">Fusionar en una foto HDR<button class="switch on" id="sBkFusion"></button></div>
+        <div class="resumen">Usa la compensación (o la velocidad en modo M). Para fusionar hace falta JPG: formato <b>L</b> o <b>RAW + L</b>.</div>
+        <button class="btn primary ancho" id="bBracketing">▶ Iniciar bracketing</button>
+      </div>
+      <div class="tarjeta">
+        <h3>◎ Apilado de enfoque</h3>
+        <div class="resumen">1. Lleva el foco al punto <b>más cercano</b>:</div>
+        <div class="foco-bot"><button class="btn" data-f="Near 3">⏪</button><button class="btn" data-f="Near 1">◀</button><button class="btn" data-f="Far 1">▶</button><button class="btn" data-f="Far 3">⏩</button></div>
+        <div class="fila-num"><label>Fotos</label><input id="apFotos" type="number" min="2" max="100" step="1"></div>
+        <div class="fila-num"><label>Pasos</label><input id="apPasos" type="number" min="1" max="50" step="1"><small>entre fotos</small></div>
+        <div class="fila-sel"><label>Tamaño del paso</label><select id="apTam"><option value="1">Fino (macro)</option><option value="2">Medio</option><option value="3">Grueso</option></select></div>
+        <div class="toggle">Fusionar en una foto nítida<button class="switch on" id="sApFusion"></button></div>
+        <div class="resumen">2. La app aleja el foco entre foto y foto. Lente en <b>AF</b>, cámara quieta (trípode). Fusionar necesita JPG.</div>
+        <button class="btn primary ancho" id="bApilado">▶ Iniciar apilado</button>
+      </div>
+      <div class="resumen">📥 Las fotos que tomes con el <b>botón de la cámara</b> también se descargan solas.</div>
+      <div class="resumen">Cada secuencia se guarda en su propia carpeta dentro de <b>Imágenes\GuiaAurea</b>.</div>
+    </section>
+
+    <!-- ===== AJUSTES ===== -->
+    <section class="panel" data-panel="ajustes">
+      <div class="sec">
+        <h3>Al disparar</h3>
+        <div class="toggle">Revisión rápida de la foto<button class="switch" id="sRevision"></button></div>
+        <div class="toggle" style="margin-top:8px">Sugerencia de exposición (ETTR)<button class="switch" id="sEttr"></button></div>
+      </div>
+      <div class="sec">
+        <h3>Autor de las fotos</h3>
+        <div class="fila-txt"><label>Autor</label><input type="text" data-aj-txt="artist" maxlength="64" placeholder="Tu nombre"></div>
+        <div class="fila-txt"><label>Copyright</label><input type="text" data-aj-txt="copyright" maxlength="64" placeholder="© 2026 Tu nombre"></div>
+        <button class="btn" id="bAutor" style="height:32px;margin-top:6px">Guardar en la cámara</button>
+      </div>
+      <div class="sec">
+        <h3>Cámara</h3>
+        <div class="datos" id="datosCam"></div>
+        <button class="btn" id="bHora" style="height:32px;margin-top:8px">🕑 Sincronizar fecha y hora con el PC</button>
+      </div>
+      <div class="sec">
+        <h3>Ayuda</h3>
+        <button class="btn" id="bAtajos2" style="height:32px">⌨ Ver atajos de teclado</button>
+      </div>
+    </section>
+  </aside>
+
+  <footer>
+    <div class="strip" id="strip"><span class="empty">Las fotos que tomes aparecerán aquí.</span></div>
+    <button class="btn" id="bCarpeta">📁 Abrir carpeta</button>
+  </footer>
+</div>
+
+<!-- ruedas de ajuste (se abre al tocar un valor de la barra de exposicion) -->
+<div class="rueda" id="rueda"><div class="rueda-titulo" id="ruedaTitulo"></div><div class="rueda-lista" id="ruedaLista"></div></div>
+
+<!-- revision rapida de la ultima foto -->
+<div class="revision" id="revision">
+  <div class="rev-img" id="revImgCaja"><img id="revImg" alt=""><div class="rev-sin" id="revSin"></div></div>
+  <div class="rev-barra">
+    <span id="revNombre"></span>
+    <canvas id="revHist" width="256" height="70"></canvas>
+    <button class="btn" id="rev100">🔍 100 %</button>
+    <button class="btn" id="revDescartar">🗑 Descartar</button>
+    <button class="btn primary" id="revConservar">✓ Conservar</button>
+  </div>
+</div>
+
+<!-- explorador de la tarjeta SD -->
+<div class="modal" id="modalSD"><div class="modal-caja sd-caja">
+  <div class="modal-titulo"><span>💾 Tarjeta SD <small id="sdInfo"></small></span><button class="btn icono" id="sdCerrar">✕</button></div>
+  <div class="sd-barra"><button class="btn" id="sdActualizar">⟳ Actualizar</button><button class="btn" id="sdTodo">Seleccionar todo</button>
+    <span></span><button class="btn primary" id="sdDescargar">⬇ Descargar</button><button class="btn" id="sdBorrar">🗑 Borrar</button></div>
+  <div class="sd-grid" id="sdGrid"></div>
+  <button class="btn ancho" id="sdMas">Ver más</button>
+</div></div>
+
+<!-- atajos de teclado -->
+<div class="modal" id="modalAtajos">
+  <div class="modal-caja">
+    <div class="modal-titulo">Atajos de teclado <button class="btn icono" id="cerrarAtajos">✕</button></div>
+    <div class="keys">
+      <kbd>Espacio</kbd><span>Foto</span>
+      <kbd>K</kbd><span>Enfocar (punto actual)</span>
+      <kbd>Clic</kbd><span>Enfocar en ese punto</span>
+      <kbd>Clic der.</kbd><span>Centrar el zoom ahí</span>
+      <kbd>Rueda</kbd><span>Zoom hacia el cursor</span>
+      <kbd>+ / −</kbd><span>Acercar / alejar</span>
+      <kbd>L</kbd><span>Zoom rápido 2× → 5× → 10×</span>
+      <kbd>Esc</kbd><span>Quitar el zoom / cerrar</span>
+      <kbd>1–9</kbd><span>Plantilla</span>
+      <kbd>P / O</kbd><span>Plantilla siguiente / anterior</span>
+      <kbd>R</kbd><span>Girar espiral</span>
+      <kbd>A</kbd><span>Proporción</span>
+      <kbd>H</kbd><span>Mostrar / ocultar guías</span>
+      <kbd>E</kbd><span>Focus peaking</span>
+      <kbd>Z</kbd><span>Zebras</span>
+      <kbd>X</kbd><span>Falso color</span>
+      <kbd>M</kbd><span>Medidores</span>
+      <kbd>U</kbd><span>LUT</span>
+      <kbd>V</kbd><span>Cámara virtual</span>
+      <kbd>F</kbd><span>Pantalla completa</span>
+      <kbd>Tab</kbd><span>Mostrar / ocultar panel</span>
+      <kbd>[ / ]</kbd><span>Compensación −⅓ / +⅓</span>
+      <kbd>?</kbd><span>Esta ayuda</span>
+    </div>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script src="js/estado.js"></script>
+<script src="js/guias.js"></script>
+<script src="js/asistentes.js"></script>
+<script src="js/camara.js"></script>
+<script src="js/paneles.js"></script>
+<script src="js/secuencias.js"></script>
+<script src="js/archivos.js"></script>
+<script src="js/interfaz.js"></script>
+</body>
+</html>
