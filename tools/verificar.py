@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-RAIZ = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_LINEAS = 40
 
 

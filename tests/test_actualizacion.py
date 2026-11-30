@@ -13,7 +13,7 @@ def _tocar(ruta):
 
 
 def test_servidor_se_reinicia_solo(app_simulada):
-    ruta = os.path.join(RAIZ, "ajustes_camara.py")
+    ruta = os.path.join(RAIZ, "camera", "ajustes_camara.py")
     n = app_simulada.get("/api/estado")["total"]
     st = _tocar(ruta)
     try:

@@ -9,7 +9,7 @@ import urllib.request
 import pytest
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, RAIZ)
+sys.path[:0] = [os.path.join(RAIZ, "app"), os.path.join(RAIZ, "camera")]
 SALIDA = os.path.join(RAIZ, "tests", "salida")
 
 
@@ -39,7 +39,7 @@ class Cliente:
 def app_simulada(tmp_path_factory):
     """Arranca guia_aurea_app.py --simulada --sin-ventana y devuelve un cliente HTTP."""
     fotos = tmp_path_factory.mktemp("fotos")
-    proc = subprocess.Popen([sys.executable, os.path.join(RAIZ, "guia_aurea_app.py"), "--simulada", "--sin-ventana",
+    proc = subprocess.Popen([sys.executable, os.path.join(RAIZ, "open_liveview.py"), "--simulada", "--sin-ventana",
                              "--fotos", str(fotos)], stdout=subprocess.PIPE, text=True, cwd=RAIZ)
     linea = proc.stdout.readline()
     assert linea.startswith("URL"), f"la app no arranco: {linea!r}"

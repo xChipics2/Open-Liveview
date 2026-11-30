@@ -23,22 +23,23 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 import cv2
 
-AQUI = os.path.dirname(os.path.abspath(__file__))
+AQUI = os.path.dirname(os.path.abspath(__file__))          # app/
+RAIZ = os.path.dirname(AQUI)                                # raiz del proyecto (web/, camera/, vendor/)
 sys.path.insert(0, AQUI)
 import camara  # noqa: E402
-import fase3_rutas  # noqa: E402
+import rutas_extra  # noqa: E402
 import secuencias  # noqa: E402
 import guias_cv  # noqa: E402
 
 CARPETA_FOTOS = os.path.join(os.path.expanduser("~"), "Pictures", "GuiaAurea")
-INDEX = os.path.join(AQUI, "web", "index.html")
+INDEX = os.path.join(RAIZ, "web", "index.html")
 USBIPD = r"C:\Program Files\usbipd-win\usbipd.exe"
 ID_CAMARA = "04a9:32f9"   # Canon EOS M50 Mark II
 SIN_VENTANA = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 # Actualizacion en caliente: archivos cuyo cambio reinicia el servidor de camara / recarga la interfaz
-ARCHIVOS_SERVIDOR = [os.path.join(AQUI, n) for n in ("gphoto_server.py", "ajustes_camara.py", "camara_simulada.py", "eventos_camara.py",
+ARCHIVOS_SERVIDOR = [os.path.join(RAIZ, "camera", n) for n in ("gphoto_server.py", "ajustes_camara.py", "camara_simulada.py", "eventos_camara.py",
                                                     "tarjeta_sd.py", "tarjeta_simulada.py")]
 
 
@@ -236,7 +237,7 @@ class App:
             previo, t = n, ahora
 
     def fotos(self, cuantas=12):
-        c = fase3_rutas.carpeta_fotos()
+        c = rutas_extra.carpeta_fotos()
         if not os.path.isdir(c):
             return []
         archivos = [f for f in os.listdir(c) if os.path.isfile(os.path.join(c, f))
@@ -247,7 +248,7 @@ class App:
 
 APP = App()
 APP.sec = secuencias.Secuenciador(APP.cam, lambda: CARPETA_FOTOS, APP.avisar)
-APP.cam.carpeta_importar = fase3_rutas.carpeta_fotos     # fotos tomadas con el boton de la camara
+APP.cam.carpeta_importar = rutas_extra.carpeta_fotos     # fotos tomadas con el boton de la camara
 
 
 class Manejador(BaseHTTPRequestHandler):
@@ -267,7 +268,7 @@ class Manejador(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlparse(self.path)
-        if fase3_rutas.get(self, url):
+        if rutas_extra.get(self, url):
             return
         if url.path in ("/", "/index.html"):
             with open(INDEX, "rb") as f:
@@ -333,7 +334,7 @@ class Manejador(BaseHTTPRequestHandler):
             self.wfile.write(cuerpo)
         elif url.path.startswith("/fotos/"):
             nombre = os.path.basename(unquote(url.path[len("/fotos/"):]))
-            ruta = os.path.join(fase3_rutas.carpeta_fotos(), nombre)
+            ruta = os.path.join(rutas_extra.carpeta_fotos(), nombre)
             if not os.path.isfile(ruta):
                 self._json({"error": "no existe"}, 404)
                 return
@@ -351,7 +352,7 @@ class Manejador(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         largo = int(self.headers.get("Content-Length") or 0)
         datos = json.loads(self.rfile.read(largo) or b"{}") if largo else {}
-        if fase3_rutas.post(self, url, datos):
+        if rutas_extra.post(self, url, datos):
             return
         if url.path == "/api/enfocar":
             if "x" in datos and "y" in datos:
@@ -360,7 +361,7 @@ class Manejador(BaseHTTPRequestHandler):
                 APP.cam.enfocar()
             self._json({"ok": True})
         elif url.path == "/api/disparar":
-            APP.cam.disparar(fase3_rutas.carpeta_fotos())
+            APP.cam.disparar(rutas_extra.carpeta_fotos())
             self._json({"ok": True})
         elif url.path == "/api/ajuste":
             # {"clave": "iso", "valor": "800"} -> el servidor valida contra las opciones de la camara
@@ -371,7 +372,7 @@ class Manejador(BaseHTTPRequestHandler):
             borrados = []
             for nombre in datos.get("nombres", []):
                 limpio = os.path.basename(str(nombre))
-                ruta = os.path.join(fase3_rutas.carpeta_fotos(), limpio)
+                ruta = os.path.join(rutas_extra.carpeta_fotos(), limpio)
                 if limpio and os.path.isfile(ruta):
                     os.remove(ruta)
                     borrados.append(limpio)
@@ -420,8 +421,8 @@ class Manejador(BaseHTTPRequestHandler):
                     e[k] = int(datos[k])
             self._json({"ok": True})
         elif url.path == "/api/abrir_carpeta":
-            os.makedirs(fase3_rutas.carpeta_fotos(), exist_ok=True)
-            abrir_carpeta(fase3_rutas.carpeta_fotos())
+            os.makedirs(rutas_extra.carpeta_fotos(), exist_ok=True)
+            abrir_carpeta(rutas_extra.carpeta_fotos())
             self._json({"ok": True})
         else:
             self._json({"error": "no encontrado"}, 404)
@@ -447,7 +448,7 @@ def main():
     global CARPETA_FOTOS
     if args.fotos:
         CARPETA_FOTOS = os.path.abspath(args.fotos)
-    fase3_rutas.configurar(APP, lambda: CARPETA_FOTOS)
+    rutas_extra.configurar(APP, lambda: CARPETA_FOTOS)
     APP.cam.simulada = args.simulada
     APP.cam.modo_simulado = args.modo_simulado
     APP.modo_virtual = 1 if args.virtual else 0

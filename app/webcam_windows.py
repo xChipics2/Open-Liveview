@@ -7,7 +7,7 @@ import sys
 import time
 
 NOMBRE = "Open Liveview"
-CARPETA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor", "unitycapture")
+CARPETA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vendor", "unitycapture")
 # categoria DirectShow "dispositivos de entrada de video": ahi aparecen las webcams que ven Zoom, Meet, OBS...
 CATEGORIA = r"SOFTWARE\Classes\CLSID\{860BB310-5D01-11d0-BD3B-00A0C911CE86}\Instance"
 _cache = {"t": 0.0, "valor": None}

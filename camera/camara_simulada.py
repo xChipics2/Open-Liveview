@@ -11,7 +11,7 @@ Simula:
   - autoenfoque, disparo (guarda un JPEG) y los mismos mensajes que el servidor real
 
 Uso (lo lanza la app con --simulada; tambien se puede usar a mano):
-  py camara_simulada.py [--video archivo.mp4]
+  py camera/camara_simulada.py [--video archivo.mp4]
 
 Protocolo: igual que gphoto_server.py (ordenes por stdin, salida binaria por stdout).
 """

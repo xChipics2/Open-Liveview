@@ -43,7 +43,7 @@ class LectorGphoto:
         self.carpeta_importar = None   # funcion -> carpeta de Windows para las fotos del boton fisico
 
     def iniciar(self):
-        aqui = os.path.dirname(os.path.abspath(__file__))
+        aqui = CARPETA_CAMARA
         if self.simulada:
             cmd = [sys.executable, os.path.join(aqui, "camara_simulada.py"), "--modo", self.modo_simulado]
         elif ES_WINDOWS:
@@ -217,10 +217,12 @@ class LectorGphoto:
         self.detener()
 
 
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CARPETA_CAMARA = os.path.join(RAIZ, "camera")     # lo que habla con la camara (gphoto_server.py, simulada)
 ES_WINDOWS = sys.platform == "win32"   # en Windows la camara se usa desde WSL; en Mac/Linux, directo
 
 
-REGISTRO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "guia_aurea.log")
+REGISTRO = os.path.join(RAIZ, "guia_aurea.log")
 
 
 def registrar(texto):

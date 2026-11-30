@@ -63,11 +63,11 @@ Usar la cámara conectada al PC (vista en vivo, control remoto, webcam) suele re
 
 ```
           ┌────────────── tu PC ──────────────┐
- Canon ──USB──▶ gphoto_server.py ──▶ guia_aurea_app.py ──▶ ventana (HTML + WebGL2)
+ Canon ──USB──▶ camera/gphoto_server.py ──▶ app/guia_aurea_app.py ──▶ ventana (HTML + WebGL2)
  (PTP)        (libgphoto2)         (servidor local 127.0.0.1)    └──▶ cámara virtual (opcional)
 ```
 
-- **macOS / Linux:** `gphoto_server.py` corre directamente con `python-gphoto2`.
+- **macOS / Linux:** `camera/gphoto_server.py` corre directamente con `python-gphoto2`.
 - **Windows:** libgphoto2 no existe para Windows, así que el servidor corre dentro de **WSL (Ubuntu)** y la cámara
   se le pasa por USB con **usbipd-win**. La app lo hace todo sola (conecta, reintenta y reconecta).
 
@@ -75,133 +75,53 @@ Usar la cámara conectada al PC (vista en vivo, control remoto, webcam) suele re
 
 ## 🚀 Instalación
 
-Necesitas **Python 3.12 o más nuevo** y la cámara conectada por **USB** (encendida, en modo **P**, **Av**, **Tv** o **M**).
+Necesitas **Python 3.12+** ([python.org](https://www.python.org/downloads/); en Windows marca *“Add python.exe to PATH”*)
+y la cámara por **USB**, encendida, en **P**, **Av**, **Tv** o **M**.
 
-<details open>
-<summary><h3>🪟 Windows 10 / 11</h3></summary>
+```bash
+git clone https://github.com/xChipics2/Open-Liveview.git
+```
+(o **Code → Download ZIP** y descomprímelo en una carpeta fija)
 
-1. **Python** — instálalo desde [python.org](https://www.python.org/downloads/) (marca *“Add python.exe to PATH”*).
+### 🪟 Windows 10 / 11
 
-2. **WSL con Ubuntu** — en PowerShell **como administrador**:
-   ```powershell
-   wsl --install -d Ubuntu
-   ```
-   Reinicia si te lo pide y abre *Ubuntu* una vez para crear tu usuario.
+Doble clic en **`install.bat`** y acepta el permiso de administrador. Prepara todo:
 
-3. **gphoto2 dentro de Ubuntu:**
-   ```powershell
-   wsl -d Ubuntu -u root -- apt update
-   ```
-   ```powershell
-   wsl -d Ubuntu -u root -- apt install -y gphoto2 python3-gphoto2 usbutils
-   ```
+| | Qué hace |
+|---|---|
+| 🐍 | Instala los paquetes de Python (`requirements.txt`) |
+| 🐧 | Instala **WSL + Ubuntu** y **gphoto2** dentro (libgphoto2 no existe para Windows) |
+| 🔌 | Instala **usbipd-win** y comparte la cámara con WSL |
+| 📹 | Registra la webcam virtual **“Open Liveview”** (Zoom, Meet, Discord y OBS la ven con ese nombre) |
+| 🖥️ | Crea un acceso directo **Open Liveview** en el escritorio |
 
-4. **usbipd-win** (pasa la cámara USB a WSL):
-   ```powershell
-   winget install --exact dorssel.usbipd-win
-   ```
-   Con la cámara conectada y encendida, compártela **una sola vez** (PowerShell como administrador):
-   ```powershell
-   usbipd bind --hardware-id 04a9:32f9
-   ```
-   > Para otra cámara, busca su `VID:PID` con `usbipd list`.
+> [!NOTE]
+> Si WSL no estaba instalado, Windows puede pedir reiniciar: abre *Ubuntu* una vez para crear tu usuario y vuelve a ejecutar `install.bat`.
+> Conecta y enciende la cámara antes de instalar para compartirla con WSL (o después: `usbipd bind --hardware-id 04a9:32f9`).
 
-5. **La app:**
-   ```powershell
-   git clone https://github.com/xChipics2/Open-Liveview.git
-   ```
-   ```powershell
-   cd Open-Liveview; py -m pip install -r requirements.txt
-   ```
+Ábrela desde el acceso directo del escritorio o con **`Open Liveview.bat`**.
 
-6. **Abrir:** doble clic en **`Guia Aurea App.bat`** (o `py guia_aurea_app.py`).
+### 🍎 macOS · 🐧 Linux
 
-</details>
+```bash
+cd Open-Liveview && ./install.sh
+./open_liveview.sh
+```
 
-<details>
-<summary><h3>🍎 macOS</h3></summary>
-
-1. Instala [Homebrew](https://brew.sh) y luego:
-   ```bash
-   brew install python libgphoto2 pkg-config
-   ```
-2. La app:
-   ```bash
-   git clone https://github.com/xChipics2/Open-Liveview.git && cd Open-Liveview
-   python3 -m venv .venv && source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
-3. Abrir:
-   ```bash
-   ./guia_aurea.sh
-   ```
+`install.sh` instala **libgphoto2** (Homebrew en macOS; `apt`, `dnf` o `pacman` en Linux), un entorno de Python en `.venv`
+y, en Linux, la webcam virtual **“Open Liveview”** con `v4l2loopback`. En macOS la webcam virtual usa
+[OBS Studio](https://obsproject.com) (*OBS Virtual Camera*).
 
 > [!TIP]
-> macOS abre la cámara por su cuenta (proceso `PTPCamera`, de *Fotos* / *Captura de Imagen*) y la bloquea.
-> La app lo cierra sola al conectar; si aun así no la ve, cierra *Fotos* y *Captura de Imagen*.
-
-</details>
-
-<details>
-<summary><h3>🐧 Linux (Ubuntu / Debian / Fedora / Arch)</h3></summary>
-
-1. Dependencias del sistema:
-   ```bash
-   # Ubuntu / Debian
-   sudo apt install python3 python3-venv python3-gphoto2 gphoto2 libgirepository1.0-dev gir1.2-webkit2-4.1
-   # Fedora
-   sudo dnf install python3 gphoto2 libgphoto2-devel webkit2gtk4.1 python3-gobject
-   # Arch
-   sudo pacman -S python gphoto2 libgphoto2 webkit2gtk-4.1 python-gobject
-   ```
-2. La app (el `venv` con `--system-site-packages` aprovecha `gphoto2` y GTK del sistema):
-   ```bash
-   git clone https://github.com/xChipics2/Open-Liveview.git && cd Open-Liveview
-   python3 -m venv --system-site-packages .venv && source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
-3. Abrir:
-   ```bash
-   ./guia_aurea.sh
-   ```
-
-> [!TIP]
-> Si el escritorio “monta” la cámara como disco, la bloquea. La app detiene `gvfs-gphoto2-volume-monitor` al conectar;
-> si sigue sin verla, desmóntala desde el gestor de archivos. Para la **cámara virtual** instala `v4l2loopback`.
-
-</details>
+> Si el sistema toma la cámara primero (*Fotos* / *Captura de Imagen* en macOS, o el escritorio de Linux montándola como disco),
+> la app la libera al conectar. Si aun así no la ve, cierra esas apps o desmonta la cámara.
 
 ### ✅ Probar sin cámara
 
 ```bash
-python guia_aurea_app.py --simulada
+python open_liveview.py --simulada
 ```
-Abre la app completa con una **cámara simulada** (escena de prueba con dos planos de foco). Útil para ver la interfaz
-o desarrollar sin la cámara.
-
----
-
-## 📹 Webcam virtual con el nombre “Open Liveview”
-
-Los botones **Cámara virtual** (*Limpia* / *Con guías*) envían la vista en vivo a Zoom, Meet, Discord, OBS…
-El nombre que esas apps muestran lo pone el controlador de la cámara virtual:
-
-| Sistema | Controlador | Nombre que aparece |
-|---|---|---|
-| 🪟 Windows | Integrada (Unity Capture, un clic) | **Open Liveview** |
-| 🪟 Windows | [OBS Studio](https://obsproject.com) (alternativa) | OBS Virtual Camera |
-| 🍎 macOS | [OBS Studio](https://obsproject.com) | OBS Virtual Camera |
-| 🐧 Linux | `v4l2loopback` | el que pongas en `card_label` |
-
-**Windows: integrada.** Abre **⚙ Ajustes → Webcam virtual → 📹 Instalar** y acepta el permiso de administrador de Windows (una sola vez).
-Open Liveview incluye el filtro [Unity Capture](https://github.com/schellingb/UnityCapture) (MIT) en `vendor/unitycapture/`
-y lo registra como **Open Liveview**. *Desinstalar* está en el mismo lugar. Sin ella, la app usa OBS Virtual Camera.
-
-**Linux:**
-```bash
-sudo apt install v4l2loopback-dkms   # Fedora: akmod-v4l2loopback · Arch: v4l2loopback-dkms
-sudo modprobe v4l2loopback devices=1 exclusive_caps=1 card_label="Open Liveview"
-```
+Abre la app completa con una **cámara simulada** (escena de prueba con dos planos de foco).
 
 ## ⌨️ Atajos
 
@@ -228,21 +148,30 @@ sudo modprobe v4l2loopback devices=1 exclusive_caps=1 card_label="Open Liveview"
 ## 🛠️ Desarrollo
 
 ```bash
-python verificar.py          # ruff + sintaxis JS + pruebas (con la cámara simulada), en una línea
-python verificar.py --rapido # sin las pruebas de interfaz (Playwright)
+python tools/verificar.py          # ruff + sintaxis JS + pruebas (cámara simulada), en una línea
+python tools/verificar.py --rapido # sin las pruebas de interfaz (Playwright)
 ```
 
 Para las pruebas: `pip install pytest ruff playwright`. Las de interfaz usan Microsoft Edge (`channel="msedge"`).
 
-| Archivo | Para qué |
-|---|---|
-| `guia_aurea_app.py` | Servidor HTTP local, ventana, reconexión, cámara virtual |
-| `camara.py` | Cliente del servidor de cámara (protocolo por stdin/stdout) |
-| `gphoto_server.py` | Habla con la cámara (libgphoto2): vista en vivo, AF, zoom, disparo, ajustes |
-| `camara_simulada.py` | El mismo protocolo, sin cámara |
-| `secuencias.py`, `apilado.py` | Intervalómetro, timelapse, bracketing HDR, apilado de enfoque |
-| `tarjeta_sd.py`, `fase3_rutas.py` | Explorador de la tarjeta SD |
-| `web/` | Interfaz (HTML, CSS y JS sin dependencias; asistentes en WebGL2) |
+```
+Open-Liveview/
+├── open_liveview.py        ← abre la app
+├── install.bat / install.sh, Open Liveview.bat / open_liveview.sh
+├── app/                    ← corre en tu computadora
+│   ├── guia_aurea_app.py   servidor HTTP local, ventana, reconexión, webcam virtual
+│   ├── camara.py           cliente del servidor de cámara (protocolo por stdin/stdout)
+│   ├── secuencias.py, apilado.py   intervalómetro, timelapse, bracketing HDR, apilado de enfoque
+│   ├── rutas_extra.py, webcam_windows.py   explorador de la SD, webcam “Open Liveview”
+│   └── guias_cv.py         guías dibujadas en la webcam virtual
+├── camera/                 ← habla con la cámara (dentro de WSL en Windows)
+│   ├── gphoto_server.py    libgphoto2: vista en vivo, AF, zoom, disparo, ajustes, tarjeta SD
+│   ├── ajustes_camara.py, eventos_camara.py, tarjeta_sd.py
+│   └── camara_simulada.py  el mismo protocolo, sin cámara
+├── web/                    ← interfaz (HTML, CSS y JS sin dependencias; asistentes en WebGL2; i18n.js = EN/ES)
+├── vendor/unitycapture/    ← controlador de la webcam virtual para Windows (MIT)
+├── tests/  tools/  docs/
+```
 
 ## 🗺️ Próximamente
 

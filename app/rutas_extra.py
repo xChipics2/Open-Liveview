@@ -1,4 +1,4 @@
-"""Fase 3 (proceso principal): rutas HTTP del explorador de la tarjeta SD.
+"""Rutas HTTP extra: explorador de la tarjeta SD y webcam virtual con nombre propio.
 
 guia_aurea_app.py llama a get()/post() antes de sus propias rutas; si devuelven True, la peticion ya se atendio.
 """
