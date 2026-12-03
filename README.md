@@ -192,6 +192,7 @@ Open-Liveview/
 │   └── camara_simulada.py  same protocol, no camera needed
 ├── web/                    ← user interface (HTML, CSS, dependency-free JS; assists in WebGL2; i18n.js = EN/ES)
 ├── vendor/unitycapture/    ← virtual webcam driver for Windows (MIT)
+├── scripts/                ← install_windows.ps1, update_windows.ps1
 ├── tests/  tools/  docs/
 ```
 

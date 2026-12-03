@@ -2,7 +2,7 @@
 # Run it with update.bat. Close Open Liveview first.
 
 $ErrorActionPreference = "Stop"
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $Zip = "https://github.com/xChipics2/Open-Liveview/archive/refs/heads/main.zip"
 Write-Host "Open Liveview - update" -ForegroundColor Cyan
 

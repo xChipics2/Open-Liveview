@@ -3,7 +3,7 @@
 # named "Open Liveview" and creates a desktop shortcut. Run it with install.bat (asks for admin once).
 
 $ErrorActionPreference = "Continue"
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 # Camera makers (USB vendor id): Canon, Nikon, Sony, Fujifilm, Panasonic, OM System/Olympus, Pentax, Leica, Sigma, GoPro
 $CameraVendors = "04a9", "04b0", "054c", "04cb", "04da", "07b4", "25fb", "0a17", "1a98", "1003", "2672"
 $NotCamera = "print|scan|pixma|selphy|imageclass|lbp|controller|dualsense|headset|keyboard|mouse|audio|bluetooth|wireless|hub|storage|card reader"
